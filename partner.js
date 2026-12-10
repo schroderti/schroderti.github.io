@@ -13,7 +13,7 @@
  * an     – false blendet den Shop ganz aus.
  */
 window.SILLAGE_PARTNER = {
-  awin: "",
+  awin: "3182791",
   shops: [
     { id: "douglas", name: "Douglas", an: true,  netz: "awin",    mid: "10076", suche: "https://www.douglas.de/de/search?q={q}" },
     { id: "notino",  name: "Notino",  an: true,  netz: "vorlage", vorlage: "",  suche: "https://www.notino.de/search.asp?exps={q}" },
