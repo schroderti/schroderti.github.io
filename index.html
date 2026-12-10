@@ -119,6 +119,11 @@ canvas.dreh3d{display:block;width:56px;height:84px}
 .set:active{background:rgba(20,44,84,.05)}
 .tab:not(.main):active svg{transform:scale(.9)}
 .btn.line{background:transparent;color:var(--text);border:1px solid var(--line2);margin-top:10px}
+.kauf-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.kauf-b{flex:1 1 30%;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 10px;border:1px solid var(--line2);border-radius:12px;color:var(--text);font-weight:600;font-size:14.5px}
+.kauf-b:active{transform:scale(.97)}
+.kauf-b .anz{font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line2);border-radius:5px;padding:1px 4px}
+.kauf-h{font-size:12.5px;margin-top:10px}
 .btn.done{background:transparent;color:var(--accent);border:1px solid var(--accent)}
 .btn[disabled]{opacity:.35}
 
@@ -1061,6 +1066,7 @@ html.native .toast{top:calc(env(safe-area-inset-top,0px) + 12px)}
 </div>
 
 <script src="db/duefte.js"></script>
+<script src="partner.js"></script>
 <script src="i18n/en-woerter.js"></script><script src="i18n/sprache.js"></script>
 <script>
 /* ================= Daten ================= */
@@ -2074,9 +2080,10 @@ function openDetail(p){
       <div class="blk"><h3>Dein Flakon-Foto</h3><p class="sub" style="margin-top:0">${FOTO[p.id]?"Statt des Standardbilds zeigt Sillage dein eigenes Foto.":(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.freistellen?"Fotografiere deine Flasche vor einem hellen Hintergrund. Sillage stellt sie frei und zeigt sie statt des Standardbilds.":"Fotografiere deine Flasche vor einem hellen Hintergrund. Sillage zeigt das Foto statt des Standardbilds.")} Das Foto bleibt auf deinem Gerät.</p>
        <button class="btn line" id="fotoBtn">${FOTO[p.id]?"Foto ändern":"Eigenes Foto hinzufügen"}</button><input type="file" id="fotoIn" accept="image/*" hidden>
        ${FOTO[p.id]?`<button class="btn line" id="fotoWeg">Foto entfernen</button>`:""}</div>
+      ${pctLeft(p)<=30?kaufBlock(p,"Nachkaufen"):""}
       <button class="btn" data-log="${p.id}">Getragen eintragen</button>
       <div class="rm" id="rmBox"><button class="rmbtn" id="rmBtn">Aus dem Schrank entfernen</button></div>`
-     :`<div class="blk">${p.price!=null?`<h3>${euroC(p.price)}</h3><p class="sub" style="margin-top:0">${p.ml?p.ml+" ml · ":""}${p.shopName?"bei "+p.shopName+" · ":""}Preis ungefähr, kann sich ändern.</p>`:`<h3>Preis unbekannt</h3><p class="sub" style="margin-top:0">Für diesen Duft haben wir noch keinen Shop-Preis.</p>`}</div><button class="btn" id="wishBtn">${S.wish.includes(p.id)?"Von der Wunschliste nehmen":"Auf die Wunschliste"}</button>${p.url?`<a class="btn line" href="${p.url}" target="_blank" rel="noopener">Im Shop ansehen · ${p.shopName}</a>`:""}${DBI.has(p.id)?`<button class="btn line" id="ownBtn">Hab ich schon – in meinen Schrank</button>`:""}`}`;
+     :`<div class="blk">${p.price!=null?`<h3>${euroC(p.price)}</h3><p class="sub" style="margin-top:0">${p.ml?p.ml+" ml · ":""}${p.shopName?"bei "+p.shopName+" · ":""}Preis ungefähr, kann sich ändern.</p>`:`<h3>Preis unbekannt</h3><p class="sub" style="margin-top:0">Für diesen Duft haben wir noch keinen Shop-Preis.</p>`}</div><button class="btn" id="wishBtn">${S.wish.includes(p.id)?"Von der Wunschliste nehmen":"Auf die Wunschliste"}</button>${kaufBlock(p,"Kaufen bei")}${p.url?`<a class="btn line" href="${p.url}" target="_blank" rel="noopener">Im Shop ansehen · ${p.shopName}</a>`:""}${DBI.has(p.id)?`<button class="btn line" id="ownBtn">Hab ich schon – in meinen Schrank</button>`:""}`}`;
   sh.scrollTop=0; $("#phone").classList.add("open"); $("#closeSheet").onclick=closeSheet;
   sh.querySelectorAll("[data-star]").forEach(b=>b.onclick=()=>{p.rating=+b.dataset.star;save();sh.querySelectorAll("[data-star]").forEach(x=>x.classList.toggle("on",+x.dataset.star<=p.rating));});
   const cb=$("#complBtn"); if(cb) cb.onclick=()=>{p.compl=(p.compl||0)+1;save();haptic();$("#complV").textContent=p.compl;toast("Kompliment gezählt");renderStart(false);};
@@ -2185,16 +2192,35 @@ function loadWx(){
 }
 function cityWx(){cityPos(SET.city).then(r=>r?wxAt(r.latitude,r.longitude,r.name):(S.wxErr=`„${SET.city}“ nicht gefunden`,renderEinst())).catch(()=>{});}
 
+/* ================= Partnerlinks (IDs nur in partner.js eintragen) ================= */
+function kaufLinks(p){
+  const P=window.SILLAGE_PARTNER; if(!P||!P.shops) return [];
+  const q=encodeURIComponent(`${p.brand} ${p.name}`);
+  return P.shops.filter(s=>s.an).map(s=>{
+    const ziel=s.suche.replace("{q}",q); let url=ziel,anz=false;
+    if(s.netz==="awin"&&P.awin&&s.mid){url=`https://www.awin1.com/cread.php?awinmid=${encodeURIComponent(s.mid)}&awinaffid=${encodeURIComponent(P.awin)}&ued=${encodeURIComponent(ziel)}`;anz=true;}
+    else if(s.netz==="vorlage"&&s.vorlage&&s.vorlage.includes("{url}")){url=s.vorlage.replace("{url}",encodeURIComponent(ziel));anz=true;}
+    else if(s.netz==="tag"&&s.tag){url=ziel+(ziel.includes("?")?"&":"?")+"tag="+encodeURIComponent(s.tag);anz=true;}
+    return {name:s.name,url,anz};
+  });
+}
+// Kennzeichnung direkt am Link („Anzeige“) + Erklärung darunter (§ 5a Abs. 4 UWG, § 6 DDG)
+function kaufBlock(p,titel){
+  const L=kaufLinks(p); if(!L.length) return "";
+  const anz=L.some(l=>l.anz);
+  return `<div class="blk kauf"><h3>${titel}</h3><div class="kauf-l">${L.map(l=>`<a class="kauf-b" href="${l.url}" target="_blank" rel="${l.anz?"sponsored noopener":"noopener"}">${l.name}${l.anz?`<span class="anz">Anzeige</span>`:""}</a>`).join("")}</div><p class="sub kauf-h">${anz?"Mit „Anzeige“ markierte Links sind Partnerlinks: Kaufst du darüber, bekommt Sillage eine kleine Provision. Dein Preis bleibt gleich.":"Öffnet die Suche im Shop. Preise und Verfügbarkeit stehen dort."}</p></div>`;
+}
+
 /* ================= Rechtliches ================= */
 const LEGAL={
  datenschutz:`<h2>Datenschutz</h2>
-  <h3>Kurz gesagt</h3><p>Sillage speichert deine Sammlung nur auf deinem Gerät, im Browser. Es gibt keine Werbung und kein Tracking. Daten gehen nur an Dienste, die eine Funktion braucht (Wetter, Duft vorschlagen), siehe unten.</p>
+  <h3>Kurz gesagt</h3><p>Sillage speichert deine Sammlung nur auf deinem Gerät, im Browser. Es gibt kein Tracking in der App. Daten gehen nur an Dienste, die eine Funktion braucht (Wetter, Duft vorschlagen), siehe unten.</p>
   <h3>Duft vorschlagen</h3><p>Wenn du einen fehlenden Duft vorschlägst, senden wir nur, was du ins Formular einträgst (Name, Marke, freiwillig Art und Notiz), über den Mitteilungsdienst ntfy.sh an uns, damit wir ihn in die Datenbank aufnehmen können. Dabei wird technisch deine IP-Adresse übertragen; wir speichern sie nicht. Das ist freiwillig.</p>
   <h3>Was auf dem Gerät gespeichert wird</h3><ul><li>Deine Düfte, Füllstände, Bewertungen und Komplimente</li><li>Was du wann getragen hast</li><li>Wunschliste und Einstellungen</li><li>Eigene Flakon-Fotos, falls du welche hinzufügst</li></ul>
   <h3>Kamera und Fotos</h3><p>Die Kamera oder deine Fotos nutzt die App nur, wenn du selbst ein Foto von deinem Flakon hinzufügst. Das Freistellen passiert direkt auf deinem Gerät. Das Foto bleibt auf deinem Gerät und wird nicht übertragen.</p>
   <h3>Wetter und Standort</h3><p>Für passende Vorschläge fragt die App das aktuelle Wetter bei Open-Meteo (open-meteo.com) ab. Dabei wird dein ungefährer Standort (auf etwa 1 km gerundet) oder die eingestellte Stadt übertragen – sonst nichts. GPS nutzt die App nur, wenn du es erlaubst; du kannst es in den Einstellungen ausschalten.</p>
   <h3>Mitteilungen</h3><p>Erinnerungen (Tagesvorschlag, Getragen eintragen, Flakon fast leer) plant die iPhone-App nur auf deinem Gerät. Dafür werden keine Daten an uns oder Dritte geschickt. Ausschalten kannst du sie in den Einstellungen der App oder des iPhones.</p>
-  <h3>Shop-Links</h3><p>„Im Shop ansehen“ öffnet die Seite des Shops. Ab da gilt dessen Datenschutz.</p>
+  <h3>Shop-Links und Partnerlinks</h3><p>„Im Shop ansehen“ und die Knöpfe unter „Kaufen bei“ öffnen die Seite des Shops im Browser. Ab da gilt dessen Datenschutz. Links mit dem Hinweis „Anzeige“ sind Partnerlinks (Affiliate-Links) über Partnernetzwerke wie Awin: Beim Antippen setzt das Netzwerk bzw. der Shop ein Cookie oder eine Kennung, damit ein Kauf Sillage zugeordnet werden kann. Sillage selbst bekommt dabei keine Daten über dich oder deinen Einkauf, nur die Höhe der Provision. Wenn du keine Partnerlinks nutzen willst, ruf den Shop einfach direkt auf.</p>
   <h3>Hilfe- und Rechtsseiten im Web</h3><p>Diese Web-App sowie die Hilfe- und Rechtsseiten liegen bei GitHub Pages (GitHub Inc., USA). Beim Aufruf verarbeitet GitHub technisch nötige Daten wie deine IP-Adresse. Deine Sammlung wird dabei nicht übertragen.</p>
   <h3>Deine Rechte</h3><p>Du kannst alle Daten jederzeit selbst löschen (Einstellungen › Schrank zurücksetzen) oder als Datei sichern. Fragen und Auskunft: <a href="mailto:stim90111@gmail.com">stim90111@gmail.com</a></p>
   <h3>Verantwortlich</h3><p>Tim Schröder<br>Herzog-Heinrich-Ring 11<br>84307 Eggenfelden<br>Deutschland</p>`,
@@ -2207,6 +2233,7 @@ const LEGAL={
   <h3>Angaben gemäß § 5 DDG</h3><p>Tim Schröder<br>Herzog-Heinrich-Ring 11<br>84307 Eggenfelden<br>Deutschland</p>
   <h3>Kontakt</h3><p>E-Mail: <a href="mailto:stim90111@gmail.com">stim90111@gmail.com</a></p>
   <h3>Verantwortlich für den Inhalt</h3><p>Tim Schröder, Anschrift wie oben.</p>
+  <h3>Werbung und Partnerlinks</h3><p>Sillage kann Partnerlinks (Affiliate-Links) zu Online-Shops enthalten. Solche Links sind in der App direkt mit „Anzeige“ gekennzeichnet; Links ohne diesen Hinweis sind normale Shop-Links ohne Provision. Kaufst du über einen solchen Link, bekommt Sillage eine Provision vom Shop. Der Preis ändert sich für dich nicht. Die Vorschläge in Sillage hängen nicht davon ab, ob es für einen Duft einen Partnerlink gibt.</p>
   <h3>Verbraucherstreitbeilegung</h3><p>Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>`,
  lizenzen:`<h2>Lizenzen</h2>
   <h3>Wetterdaten</h3><p>Wetter und Ortssuche: <a href="https://open-meteo.com/">Open-Meteo.com</a>, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
