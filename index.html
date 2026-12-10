@@ -122,6 +122,7 @@ canvas.dreh3d{display:block;width:56px;height:84px}
 .kauf-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .kauf-b{flex:1 1 30%;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 10px;border:1px solid var(--line2);border-radius:12px;color:var(--text);font-weight:600;font-size:14.5px}
 .kauf-b:active{transform:scale(.97)}
+.btn.line .anz{margin-left:8px;font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line2);border-radius:5px;padding:1px 4px}
 .kauf-b .anz{font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line2);border-radius:5px;padding:1px 4px}
 .kauf-h{font-size:12.5px;margin-top:10px}
 .btn.done{background:transparent;color:var(--accent);border:1px solid var(--accent)}
@@ -2083,7 +2084,7 @@ function openDetail(p){
       ${pctLeft(p)<=30?kaufBlock(p,"Nachkaufen"):""}
       <button class="btn" data-log="${p.id}">Getragen eintragen</button>
       <div class="rm" id="rmBox"><button class="rmbtn" id="rmBtn">Aus dem Schrank entfernen</button></div>`
-     :`<div class="blk">${p.price!=null?`<h3>${euroC(p.price)}</h3><p class="sub" style="margin-top:0">${p.ml?p.ml+" ml · ":""}${p.shopName?"bei "+p.shopName+" · ":""}Preis ungefähr, kann sich ändern.</p>`:`<h3>Preis unbekannt</h3><p class="sub" style="margin-top:0">Für diesen Duft haben wir noch keinen Shop-Preis.</p>`}</div><button class="btn" id="wishBtn">${S.wish.includes(p.id)?"Von der Wunschliste nehmen":"Auf die Wunschliste"}</button>${kaufBlock(p,"Kaufen bei")}${p.url?`<a class="btn line" href="${p.url}" target="_blank" rel="noopener">Im Shop ansehen · ${p.shopName}</a>`:""}${DBI.has(p.id)?`<button class="btn line" id="ownBtn">Hab ich schon – in meinen Schrank</button>`:""}`}`;
+     :`<div class="blk">${p.price!=null?`<h3>${euroC(p.price)}</h3><p class="sub" style="margin-top:0">${p.ml?p.ml+" ml · ":""}${p.shopName?"bei "+p.shopName+" · ":""}Preis ungefähr, kann sich ändern.</p>`:`<h3>Preis unbekannt</h3><p class="sub" style="margin-top:0">Für diesen Duft haben wir noch keinen Shop-Preis.</p>`}</div><button class="btn" id="wishBtn">${S.wish.includes(p.id)?"Von der Wunschliste nehmen":"Auf die Wunschliste"}</button>${kaufBlock(p,"Kaufen bei")}${p.url?(l=>`<a class="btn line" href="${l.url}" target="_blank" rel="${l.anz?"sponsored noopener":"noopener"}">Im Shop ansehen · ${p.shopName}${l.anz?`<span class="anz">Anzeige</span>`:""}</a>`)(shopLink(p)):""}${DBI.has(p.id)?`<button class="btn line" id="ownBtn">Hab ich schon – in meinen Schrank</button>`:""}`}`;
   sh.scrollTop=0; $("#phone").classList.add("open"); $("#closeSheet").onclick=closeSheet;
   sh.querySelectorAll("[data-star]").forEach(b=>b.onclick=()=>{p.rating=+b.dataset.star;save();sh.querySelectorAll("[data-star]").forEach(x=>x.classList.toggle("on",+x.dataset.star<=p.rating));});
   const cb=$("#complBtn"); if(cb) cb.onclick=()=>{p.compl=(p.compl||0)+1;save();haptic();$("#complV").textContent=p.compl;toast("Kompliment gezählt");renderStart(false);};
@@ -2203,6 +2204,12 @@ function kaufLinks(p){
     else if(s.netz==="tag"&&s.tag){url=ziel+(ziel.includes("?")?"&":"?")+"tag="+encodeURIComponent(s.tag);anz=true;}
     return {name:s.name,url,anz};
   });
+}
+// „Im Shop ansehen“: Datenbank-Link, bei freigeschaltetem Awin-Shop (partner.js → direkt) als Partnerlink
+function shopLink(p){
+  const P=window.SILLAGE_PARTNER; let h=""; try{h=new URL(p.url).hostname;}catch(e){return {url:p.url,anz:false};}
+  const d=P&&P.awin&&(P.direkt||[]).find(x=>x.an&&x.mid&&x.domain===h);
+  return d?{url:`https://www.awin1.com/cread.php?awinmid=${encodeURIComponent(d.mid)}&awinaffid=${encodeURIComponent(P.awin)}&ued=${encodeURIComponent(p.url)}`,anz:true}:{url:p.url,anz:false};
 }
 // Kennzeichnung direkt am Link („Anzeige“) + Erklärung darunter (§ 5a Abs. 4 UWG, § 6 DDG)
 function kaufBlock(p,titel){
