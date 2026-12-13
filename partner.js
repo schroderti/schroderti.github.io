@@ -23,7 +23,7 @@ window.SILLAGE_PARTNER = {
     { id: "flaconi", name: "Flaconi", an: true,  netz: "awin",    mid: "14598", suche: "https://www.flaconi.de/search/?q={q}" },
     { id: "parfumdreams", name: "Parfumdreams", an: false, netz: "awin", mid: "84317", suche: "https://www.parfumdreams.de/?m=5&search={q}" },
     { id: "pieper",  name: "Pieper",  an: false, netz: "awin",    mid: "14868", suche: "https://www.pieper.de/search?sSearch={q}" },
-    { id: "schuback", name: "Schuback", an: false, netz: "awin", mid: "66754", suche: "https://www.schuback-parfuemerien.de/catalogsearch/result/?q={q}" },
+    { id: "schuback", name: "Schuback", an: true, /* Awin-Zusage 13.12.2026 */ netz: "awin", mid: "66754", suche: "https://www.schuback-parfuemerien.de/catalogsearch/result/?q={q}" },
     { id: "cb",      name: "Parfümerie CB", an: false, netz: "awin", mid: "35457", suche: "https://www.parfuemerie-cb.de/search?search={q}" },
     { id: "lookfantastic", name: "Lookfantastic", an: false, netz: "awin", mid: "7624", suche: "https://www.lookfantastic.de/search/?q={q}" },
     { id: "amazon",  name: "Amazon",  an: false, netz: "tag",     tag: "",      suche: "https://www.amazon.de/s?k={q}" }
