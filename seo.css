@@ -25,5 +25,6 @@ section{margin:34px 0}.intro{font-size:18px;color:var(--text)}.klein{font-size:1
 .liste a:hover{border-color:var(--gold)}.liste span{font-size:13px;color:var(--grau)}
 .abc{display:flex;flex-wrap:wrap;gap:4px}.abc a{display:inline-flex;justify-content:center;align-items:center;min-width:44px;min-height:44px;border-radius:10px;background:var(--karte);text-decoration:none}
 .marken{list-style:none;padding:0;columns:2 220px;column-gap:20px}.marken a{display:inline-block;padding:9px 0;color:var(--text);text-decoration:none}.marken a:hover{color:var(--gold-hi)}.marken span{color:var(--grau);font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .fuss{max-width:760px;margin:0 auto;padding:24px 20px 48px;border-top:1px solid var(--linie);font-size:14px;color:var(--grau)}.fuss nav a{display:inline-block;padding:10px 4px}
 @media (max-width:520px){.flakon{width:72px;height:100px}.wert{grid-template-columns:96px 1fr}.wt{grid-column:2}}
