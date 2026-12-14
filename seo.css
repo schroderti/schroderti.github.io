@@ -10,7 +10,7 @@ main{max-width:760px;margin:0 auto;padding:20px 20px 40px}
 h1{font:400 clamp(34px,7vw,52px)/1.1 'DM Serif Display',Georgia,serif;margin:12px 0 18px}h1 span{display:block;font:500 17px/1.4 'Mona Sans',system-ui,sans-serif;color:var(--grau);margin-top:8px}
 h2{font:400 26px/1.2 'DM Serif Display',Georgia,serif;margin:0 0 12px}h3{font-size:14px;letter-spacing:.02em;color:var(--grau);margin:0 0 4px;font-weight:600}
 section{margin:34px 0}.intro{font-size:18px;color:var(--text)}.klein{font-size:14px;color:var(--grau)}
-.krume{font-size:14px;color:var(--grau)}.krume a{display:inline-block;padding:10px 0}
+.krume{font-size:14px;color:var(--grau)}.krume a{display:inline-block;padding:12px 0}
 .flakon{float:right;width:96px;height:132px;margin:0 0 12px 20px;border-radius:22px 22px 30px 30px;background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 12px 0 18px rgba(255,255,255,.18);position:relative}
 .flakon::before{content:"";position:absolute;left:34px;top:-22px;width:28px;height:22px;border-radius:6px 6px 2px 2px;background:linear-gradient(90deg,#8a6d2c,#e2c27a,#8a6d2c)}
 .pyr{display:grid;gap:10px}.stufe{background:var(--karte);border:1px solid var(--linie);border-radius:16px;padding:14px 16px}.stufe p{margin:0}
@@ -26,11 +26,12 @@ section{margin:34px 0}.intro{font-size:18px;color:var(--text)}.klein{font-size:1
 .abc{display:flex;flex-wrap:wrap;gap:4px}.abc a{display:inline-flex;justify-content:center;align-items:center;min-width:44px;min-height:44px;border-radius:10px;background:var(--karte);text-decoration:none}
 .marken{list-style:none;padding:0;columns:2 220px;column-gap:20px}.marken a{display:inline-block;padding:9px 0;color:var(--text);text-decoration:none}.marken a:hover{color:var(--gold-hi)}.marken span{color:var(--grau);font-size:13px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.fuss{max-width:760px;margin:0 auto;padding:24px 20px 48px;border-top:1px solid var(--linie);font-size:14px;color:var(--grau)}.fuss nav a{display:inline-block;padding:10px 4px}
+.fuss{max-width:760px;margin:0 auto;padding:24px 20px 48px;border-top:1px solid var(--linie);font-size:14px;color:var(--grau)}.fuss nav a{display:inline-block;padding:12px 4px}
+.mehr{display:inline-block;padding:12px 0}
 .hinweis{border-left:3px solid var(--gold);padding-left:12px}
 .rg-inhalt{background:var(--karte);border:1px solid var(--linie);border-radius:16px;padding:14px 18px;margin:24px 0;font-size:15px}.rg-inhalt ol{margin:6px 0 0;padding-left:22px;columns:2 220px}.rg-inhalt a{display:inline-block;padding:10px 0}
 .rg-liste{list-style:none;padding:0;margin:0;display:grid;gap:14px}.rg-duft{background:var(--karte);border:1px solid var(--linie);border-radius:18px;padding:18px;scroll-margin-top:80px}
-.rg-duft>p{margin:10px 0}.rg-kopf{display:flex;align-items:center;gap:14px}.rg-name{flex:1}.rg-name h3{font:400 24px/1.2 'DM Serif Display',Georgia,serif;color:var(--text);margin:0;letter-spacing:0}.rg-name h3 a{color:var(--text);text-decoration:none}.rg-name h3 a:hover{color:var(--gold-hi)}.rg-name p{margin:2px 0 0;font-size:14px;color:var(--grau)}
+.rg-duft>p{margin:10px 0}.rg-kopf{display:flex;align-items:center;gap:14px}.rg-name{flex:1}.rg-name h3{font:400 24px/1.2 'DM Serif Display',Georgia,serif;color:var(--text);margin:0;letter-spacing:0}.rg-name h3 a{display:inline-block;padding:9px 0;color:var(--text);text-decoration:none}.rg-name h3 a:hover{color:var(--gold-hi)}.rg-name p{margin:2px 0 0;font-size:14px;color:var(--grau)}
 .rang{flex:none;display:inline-flex;justify-content:center;align-items:center;width:40px;height:40px;border-radius:50%;background:rgba(201,162,76,.16);color:var(--gold-hi);font-weight:700}
 .flakon.mini{float:none;flex:none;width:46px;height:64px;margin:12px 0 0;border-radius:12px 12px 16px 16px}.flakon.mini::before{left:16px;top:-12px;width:14px;height:12px}
 .faq{border-bottom:1px solid var(--linie)}.faq summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;padding:8px 0}.faq p{margin:0 0 14px;color:var(--grau)}
