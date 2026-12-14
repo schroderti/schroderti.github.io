@@ -21,6 +21,7 @@ window.SILLAGE_PARTNER = {
     { id: "douglas", name: "Douglas", an: true,  netz: "keins",   /* Awin 10076 hat am 10.12.2026 abgelehnt → normaler Link */ suche: "https://www.douglas.de/de/search?q={q}" },
     { id: "notino",  name: "Notino",  an: true,  netz: "vorlage", vorlage: "",  suche: "https://www.notino.de/search.asp?exps={q}" },
     { id: "flaconi", name: "Flaconi", an: true,  netz: "keins", /* Awin 14598 noch pending (13.12.) → nach Zusage netz:"awin" */ mid: "14598", suche: "https://www.flaconi.de/search/?q={q}" },
+    { id: "topparfuemerie", name: "top Parfümerie", an: true, /* Awin-Willkommensmail 14.12.2026 */ netz: "awin", mid: "31081", suche: "https://www.topparfuemerie.de/catalogsearch/result/?q={q}" },
     { id: "parfumdreams", name: "Parfumdreams", an: false, netz: "awin", mid: "84317", suche: "https://www.parfumdreams.de/?m=5&search={q}" },
     { id: "pieper",  name: "Pieper",  an: false, netz: "awin",    mid: "14868", suche: "https://www.pieper.de/search?sSearch={q}" },
     { id: "schuback", name: "Schuback", an: true, /* Awin-Zusage 13.12.2026 */ netz: "awin", mid: "66754", suche: "https://www.schuback-parfuemerien.de/catalogsearch/result/?q={q}" },
