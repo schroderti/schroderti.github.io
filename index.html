@@ -2217,8 +2217,8 @@ function cityWx(){cityPos(SET.city).then(r=>r?wxAt(r.latitude,r.longitude,r.name
 function kaufLinks(p){
   const P=window.SILLAGE_PARTNER; if(!P||!P.shops) return [];
   const q=encodeURIComponent(`${p.brand} ${p.name}`);
-  return P.shops.filter(s=>s.an).map(s=>{
-    const ziel=s.suche.replace("{q}",q); let url=ziel,anz=false;
+  return P.shops.filter(s=>s.an&&(!s.produkte||s.produkte[p.id])).map(s=>{
+    const ziel=s.produkte?s.seite.replace("{p}",s.produkte[p.id]):s.suche.replace("{q}",q); let url=ziel,anz=false;
     if(s.netz==="awin"&&P.awin&&s.mid){url=`https://www.awin1.com/cread.php?awinmid=${encodeURIComponent(s.mid)}&awinaffid=${encodeURIComponent(P.awin)}&ued=${encodeURIComponent(ziel)}`;anz=true;}
     else if(s.netz==="vorlage"&&s.vorlage&&s.vorlage.includes("{url}")){url=s.vorlage.replace("{url}",encodeURIComponent(ziel));anz=true;}
     else if(s.netz==="tag"&&s.tag){url=ziel+(ziel.includes("?")?"&":"?")+"tag="+encodeURIComponent(s.tag);anz=true;}
