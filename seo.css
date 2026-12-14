@@ -27,4 +27,11 @@ section{margin:34px 0}.intro{font-size:18px;color:var(--text)}.klein{font-size:1
 .marken{list-style:none;padding:0;columns:2 220px;column-gap:20px}.marken a{display:inline-block;padding:9px 0;color:var(--text);text-decoration:none}.marken a:hover{color:var(--gold-hi)}.marken span{color:var(--grau);font-size:13px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .fuss{max-width:760px;margin:0 auto;padding:24px 20px 48px;border-top:1px solid var(--linie);font-size:14px;color:var(--grau)}.fuss nav a{display:inline-block;padding:10px 4px}
+.hinweis{border-left:3px solid var(--gold);padding-left:12px}
+.rg-inhalt{background:var(--karte);border:1px solid var(--linie);border-radius:16px;padding:14px 18px;margin:24px 0;font-size:15px}.rg-inhalt ol{margin:6px 0 0;padding-left:22px;columns:2 220px}.rg-inhalt a{display:inline-block;padding:10px 0}
+.rg-liste{list-style:none;padding:0;margin:0;display:grid;gap:14px}.rg-duft{background:var(--karte);border:1px solid var(--linie);border-radius:18px;padding:18px;scroll-margin-top:80px}
+.rg-duft>p{margin:10px 0}.rg-kopf{display:flex;align-items:center;gap:14px}.rg-name{flex:1}.rg-name h3{font:400 24px/1.2 'DM Serif Display',Georgia,serif;color:var(--text);margin:0;letter-spacing:0}.rg-name h3 a{color:var(--text);text-decoration:none}.rg-name h3 a:hover{color:var(--gold-hi)}.rg-name p{margin:2px 0 0;font-size:14px;color:var(--grau)}
+.rang{flex:none;display:inline-flex;justify-content:center;align-items:center;width:40px;height:40px;border-radius:50%;background:rgba(201,162,76,.16);color:var(--gold-hi);font-weight:700}
+.flakon.mini{float:none;flex:none;width:46px;height:64px;margin:12px 0 0;border-radius:12px 12px 16px 16px}.flakon.mini::before{left:16px;top:-12px;width:14px;height:12px}
+.faq{border-bottom:1px solid var(--linie)}.faq summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;padding:8px 0}.faq p{margin:0 0 14px;color:var(--grau)}
 @media (max-width:520px){.flakon{width:72px;height:100px}.wert{grid-template-columns:96px 1fr}.wt{grid-column:2}}
