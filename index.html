@@ -371,6 +371,22 @@ html.native .symbolrow{display:block}
 .enter .reasons{animation:fade .7s var(--ease) .4s both}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}}
+/* Mikro-Animationen (12/2026): Schimmer beim Laden, Wort-Einblendung, Zahlen, Duftwechsel, Getragen-Pop */
+.lade{display:inline-block;min-width:2.4em;height:.9em;border-radius:6px;vertical-align:-.08em;color:transparent!important;background:linear-gradient(100deg,var(--line) 35%,#fffaf0 50%,var(--line) 65%);background-size:300% 100%;animation:schimmer 1.4s linear infinite}
+.lade.lang{min-width:6.5em}
+html.dark .lade{background-image:linear-gradient(100deg,#22324f 35%,#3a4f76 50%,#22324f 65%)}
+html .ov .lade{background-image:linear-gradient(100deg,rgba(255,255,255,.10) 35%,rgba(243,227,176,.30) 50%,rgba(255,255,255,.10) 65%);background-size:300% 100%}
+@keyframes schimmer{from{background-position:100% 0}to{background-position:-50% 0}}
+.wort{display:inline-block;animation:wort .65s var(--ease) both;animation-delay:calc(.3s + var(--i)*.09s)}
+@keyframes wort{from{opacity:0;transform:translateY(.3em);filter:blur(6px)}}
+.enter .match .bar i{animation:balken 1s var(--ease) .35s both}
+@keyframes balken{from{width:0}}
+.hero-card.wechsel{animation:wechsel .55s var(--ease) both}
+.hero-card.wechsel .stage{animation:rise .7s var(--ease) both}
+@keyframes wechsel{from{opacity:0;transform:translateX(22px);filter:blur(5px)}}
+.ov .wide.getragen{animation:getragen .55s cubic-bezier(.3,1.5,.5,1)}
+.ov .wide.getragen .bottle{animation:ipop .5s cubic-bezier(.3,1.6,.5,1) .05s}
+@keyframes getragen{0%{scale:.94;box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 45%,transparent)}45%{scale:1.035}100%{scale:1;box-shadow:0 0 0 14px transparent}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- Weiß · Nachtblau · Metall-Gold ---------- */
@@ -1711,8 +1727,8 @@ function setDuft(p){document.documentElement.style.setProperty("--duft",p?p.c[0]
 function product(r,rs,btns,h=270){
   const p=r.p;
   return `<div class="enter"><div class="stage">${flacon(p,h)}</div>
-   <div class="prod"><p class="brand">${p.brand}</p><h2>${p.name}</h2><p class="conc">${p.conc}</p></div>
-   <div class="match"><span>Passt zu</span><div class="bar"><i style="width:${r.pct}%"></i></div><b>${r.pct} %</b></div>
+   <div class="prod"><p class="brand">${p.brand}</p><h2>${woerter(p.name,true)}</h2><p class="conc">${p.conc}</p></div>
+   <div class="match"><span>Passt zu</span><div class="bar"><i style="width:${r.pct}%"></i></div><b><span data-zahl="${r.pct}" data-von="0">${r.pct}</span> %</b></div>
    ${reasonsHTML(rs)}${btns}</div>`;
 }
 function toast(t){const e=$("#toast"); e.textContent=t; e.classList.add("show"); clearTimeout(e._t); e._t=setTimeout(()=>e.classList.remove("show"),Math.min(3000,Math.max(1900,t.length*60)));}
@@ -1729,16 +1745,19 @@ function heuteSuche(){try{const h=JSON.parse(localStorage.getItem("sillageHeute"
 function renderStart(anim=true){
   const c=S.wx.code, wxn=c===0?"sonnig":c<=3?"bewölkt":c<50?"Nebel":c<70?"Regen":c<80?"Schnee":"Schauer";
   const nm=esc((SET.name||"").trim()), g=S.hour<5?"Gute Nacht"+(nm?", "+nm:""):S.hour<11?"Guten Morgen"+(nm?", "+nm:""):S.hour<17?"Hallo"+(nm?" "+nm:""):S.hour<22?"Guten Abend"+(nm?", "+nm:""):"Gute Nacht"+(nm?", "+nm:"");
-  $("#hello").innerHTML=`${g} · <span class="wxinline">${Math.round(S.wx.t)}° ${wxn}</span>`;
+  const laedt=S.wxLaedt&&!S.testWx, alt={}; $$("#startHero [data-k],#overview [data-k]").forEach(e=>alt[e.dataset.k]=e.dataset.zahl);
+  const vorher=($("#startHero .hero-card")||{}).dataset, vorherId=vorher&&vorher.id;
+  $("#hello").innerHTML=`${g} · <span class="wxinline">${laedt?'<span class="lade" role="img" aria-label="Wetter wird geladen"></span>':`${Math.round(S.wx.t)}° ${wxn}`}</span>`;
   $("#clock").textContent=`${S.hour}:${String(new Date().getMinutes()).padStart(2,"0")}`;
   const hs=heuteSuche(), top=hs?score(hs.p,hs.f):owned().map(p=>score(p,null)).sort((a,b)=>b.raw-a.raw)[0], p=top&&top.p;
   $("#startH1").textContent=!p?"Willkommen bei Sillage":hs?"Deine Wahl für heute":"Dein Duft für heute"; widgetSync();
   if(S.view==="start") setDuft(p||null);
+  const wechsel=!anim&&!!p&&!!vorherId&&vorherId!==p.id;
   $("#startHero").innerHTML=!p?`<div class="hero-card leerstart ${anim?"enter":""}"><span class="pro-ic">${LEER_IC}</span>
     <h2>Dein Schrank ist noch leer</h2><p>Füge deine Parfums hinzu. Danach schlägt dir Sillage jeden Tag den passenden Duft vor – nach Wetter, Uhrzeit und Anlass.</p>
-    <button class="btn" data-add>Ersten Duft hinzufügen</button></div>`:`<div class="hero-card ${anim?"enter":""}"><div class="stage" style="height:275px">${flacon(p,235)}</div>
-    <div class="prod"><p class="brand">${p.brand}</p><h2>${p.name}</h2><p class="conc">${p.conc}</p></div>
-    <div class="match"><span>Passt zu</span><div class="bar"><i style="width:${top.pct}%"></i></div><b>${top.pct} %</b></div>
+    <button class="btn" data-add>Ersten Duft hinzufügen</button></div>`:`<div class="hero-card ${anim?"enter":wechsel?"wechsel":""}" data-id="${p.id}"><div class="stage" style="height:275px">${flacon(p,235)}</div>
+    <div class="prod"><p class="brand">${p.brand}</p><h2>${woerter(p.name,anim||wechsel)}</h2><p class="conc">${p.conc}</p></div>
+    <div class="match"><span>Passt zu</span><div class="bar"><i style="width:${top.pct}%"></i></div><b><span data-k="pct" data-zahl="${top.pct}">${top.pct}</span> %</b></div>
     <div class="facts">${keyNotes(p).map(n=>`<span class="note">${svg(noteIcon(n),n)}${n}</span>`).join("")}</div>
     <p class="lasting">${svg("clock")}Hält ca. <b>${lonH(p.lon)} Stunden</b></p>
     <button class="btn line" data-open="${p.id}">Alle Details</button></div>
@@ -1747,9 +1766,20 @@ function renderStart(anim=true){
   const night=S.hour>=19||S.hour<6, ic=night?"moon":c>=71&&c<80?"snow":c>=51?"rain":c===0?"sun":"cloud";
   const last=S.log[0]&&byId(S.log[0].id), compl=owned().reduce((s,q)=>s+(q.compl||0),0);
   $("#overview").innerHTML=`
-    <div><div class="wx">${svg(ic)}<b>${Math.round(S.wx.t)}°</b></div><small>${wxn[0].toUpperCase()+wxn.slice(1)} · ${S.wx.live&&S.wx.ort==="Standort"?"dein Ort":esc(S.wx.live&&S.wx.ort?S.wx.ort:SET.city)}</small></div>
-    <div><b>${compl}</b><small>Komplimente bisher</small></div>
+    <div><div class="wx">${svg(ic)}<b>${laedt?'<span class="lade" role="img" aria-label="Wetter wird geladen"></span>':`<span data-k="t" data-zahl="${Math.round(S.wx.t)}">${Math.round(S.wx.t)}</span>°`}</b></div><small>${laedt?'<span class="lade lang" aria-hidden="true"></span>':`${wxn[0].toUpperCase()+wxn.slice(1)} · ${S.wx.live&&S.wx.ort==="Standort"?"dein Ort":esc(S.wx.live&&S.wx.ort?S.wx.ort:SET.city)}`}</small></div>
+    <div><b data-k="kompl" data-zahl="${compl}">${compl}</b><small>Komplimente bisher</small></div>
     <button class="wide" style="--c:${last?last.c[0]:"#1d3a6e"}" ${last?`data-open="${last.id}"`:`data-wear=""`}>${last?flacon(last,62):""}<span><small>Zuletzt getragen${last&&S.log[0].sprays?` · ${S.log[0].sprays} Sprüher`:""}</small><br><span style="font-family:var(--head);font-size:19px">${last?last.name:"Noch nichts eingetragen"}</span></span></button>`;
+  $$("#startHero [data-k],#overview [data-k]").forEach(e=>{const v=alt[e.dataset.k]; e.dataset.von=anim?0:v!=null?v:e.dataset.zahl;});
+  zahlen($("#startHero")); zahlen($("#overview"));
+}
+/* Duftname Wort für Wort einblenden (nur beim ersten Zeigen oder wenn ein anderer Duft vorgeschlagen wird) */
+const woerter=(t,an)=>an&&!REDUCED()?t.split(" ").map((w,i)=>`<span class="wort" translate="no" style="--i:${i}">${w}</span>`).join(" "):t;
+/* Zahlen kurz hochzählen: data-zahl = Ziel, data-von = Start. Der Endwert steht schon im HTML. */
+function zahlen(root){ if(!root||REDUCED()) return;
+  root.querySelectorAll("[data-zahl]").forEach(el=>{const z=+el.dataset.zahl, v=+(el.dataset.von||0); if(!isFinite(z)||!isFinite(v)||z===v) return;
+    const t0=performance.now()+(el.closest(".enter")?350:0), T=Math.min(900,350+Math.abs(z-v)*12), tn=el.firstChild; if(!tn||tn.nodeType!==3) return;
+    const f=n=>{ if(!el.isConnected) return; const k=Math.max(0,Math.min(1,(n-t0)/T)), e=1-Math.pow(1-k,3); tn.data=String(Math.round(v+(z-v)*e)); if(k<1) requestAnimationFrame(f); };
+    tn.data=String(Math.round(v)); requestAnimationFrame(f);});
 }
 
 /* ================= Getragen eintragen ================= */
@@ -1784,9 +1814,10 @@ function openLog(id){
 function saveLog(){ haptic("erfolg");
   const p=byId(logSel);
   S.log.unshift({id:p.id,ts:Date.now(),sprays:logSprays,...(S.wx.live?{t:Math.round(S.wx.t)}:{})}); p.left=Math.max(0,+(p.left-logSprays*ML_PER_SPRAY).toFixed(2)); save(); bewertungFragen();
-  closeSheet(); toast(`${p.name} · ${logSprays} Sprüher · noch ${pctLeft(p)} %`); renderStart(false); renderSchrank();
+  closeSheet(); toast(`${p.name} · ${logSprays} Sprüher · noch ${pctLeft(p)} %`); renderStart(false); renderSchrank(); getragenPop();
 }
 
+function getragenPop(){ const w=$("#overview .wide"); if(!w||REDUCED()||S.view!=="start") return; w.classList.remove("getragen"); void w.offsetWidth; w.classList.add("getragen"); setTimeout(()=>w.classList.remove("getragen"),700); }
 /* ================= Mein Schrank ================= */
 const SORTS=[["std","A–Z"],["fill","Füllstand"],["worn","Zuletzt getragen"],["rating","Bewertung"]];
 const PLUS='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
@@ -1901,6 +1932,7 @@ $("#confirmBtn").onclick=()=>{ if(!owned().length){ toast("Füge zuerst Düfte z
       `<h2 class="sec">Ebenfalls passend</h2><div class="pair">${ranked.slice(1,3).map((x,i)=>`<button class="card" style="--c:${x.p.c[0]}" data-open="${x.p.id}"><div class="pic">${flacon(x.p,104)}</div><b>${x.p.name}</b><small>${i+2}. Platz</small></button>`).join("")}</div>
       <details class="allrank"><summary>Alle deine Düfte bewertet (${ranked.length})</summary><ol>${ranked.map((x,i)=>`<li><button data-open="${x.p.id}"><span class="nr">${i+1}</span><span class="nm"><b>${x.p.name}</b><small>${x.p.brand}${x.p.chk?"":" · Profil geschätzt"}</small></span><span class="pc">${x.pct} %</span></button></li>`).join("")}</ol></details>
       <button class="btn line" id="again">Neu auswählen</button>`;
+    zahlen(r);
     $("#again").onclick=()=>{r.classList.remove("on");$("#form").style.display="";setDuft(null);renderForm();$("#screen").scrollTop=0;};
   },900);
 };
@@ -2202,7 +2234,7 @@ function fit(){const ph=$("#phone"); if(innerWidth<=440||document.documentElemen
 addEventListener("resize",fit); fit();
 async function wxAt(la,lo,ort){
   const c=(await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la.toFixed(2)}&longitude=${lo.toFixed(2)}&current=temperature_2m,weather_code`)).json()).current;
-  S.liveWx={t:Math.round(c.temperature_2m),code:c.weather_code,live:true,ort};
+  S.liveWx={t:Math.round(c.temperature_2m),code:c.weather_code,live:true,ort}; S.wxLaedt=false;
   if(!S.testWx){ S.wx={...S.liveWx}; regler(); renderStart(false); renderForm(); renderKauf(); renderEinst(); }
   wxModus();
 }
@@ -2211,7 +2243,7 @@ function loadWx(){
   if(SET.gps&&navigator.geolocation) navigator.geolocation.getCurrentPosition(pos=>wxAt(pos.coords.latitude,pos.coords.longitude,"Standort").catch(()=>{}),()=>{S.gpsNo=true; cityWx();},{timeout:8000});
   else cityWx();
 }
-function cityWx(){cityPos(SET.city).then(r=>r?wxAt(r.latitude,r.longitude,r.name):(S.wxErr=`„${SET.city}“ nicht gefunden`,renderEinst())).catch(()=>{});}
+function cityWx(){cityPos(SET.city).then(r=>r?wxAt(r.latitude,r.longitude,r.name):(S.wxErr=`„${SET.city}“ nicht gefunden`,renderEinst())).catch(()=>{}).finally(()=>{ if(S.wxLaedt&&!S.liveWx){ S.wxLaedt=false; renderStart(false); } });}
 
 /* ================= Partnerlinks (IDs nur in partner.js eintragen) ================= */
 function kaufLinks(p){
@@ -2560,13 +2592,13 @@ $("#v-einst").addEventListener("change",e=>{const el=e.target;
   if(k==="lang"){ location.reload(); return; }
   renderEinst();
 });
-loadWx();
+S.wxLaedt=true; loadWx();
 function applyTheme(){const t=SET.theme,hr=new Date().getHours(),d=t==="dunkel"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches)||(t==="abends"&&(hr>=19||hr<7));
   document.documentElement.classList.toggle("dark",d); document.querySelector('meta[name="theme-color"]').content=d?"#0b1424":"#ffffff";}
 applyTheme(); matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyTheme); setInterval(applyTheme,6e5);
 document.body.dataset.text=SET.text;
 $("#vT").textContent=$("#sT").value+"°"; $("#vC").textContent=S.hour+":00";
-S.wx={t:+$("#sT").value,code:2,live:false}; wxModus(); setTimeout(()=>{ if(!S.liveWx) wxModus(); },8000);
+S.wx={t:+$("#sT").value,code:2,live:false}; wxModus(); setTimeout(()=>{ if(!S.liveWx) wxModus(); if(S.wxLaedt){ S.wxLaedt=false; renderStart(false); } },8000);
 if(EN) $("#hilfeLink").href="https://schroderti.github.io/sillage-info/en/support/";   // englische Hilfe-Seite
 renderStart(true);
 // Erst die Startseite zeichnen, die anderen Reiter direkt danach – so erscheint die App schneller

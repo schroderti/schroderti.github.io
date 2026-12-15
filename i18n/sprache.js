@@ -118,6 +118,7 @@ const ATTR=["aria-label","placeholder","title","alt"];
 function attrs(el){ for(const a of ATTR){ const x=el.getAttribute(a); if(x){ const v=tr(x); if(v!=null) el.setAttribute(a,v); } } }
 function text(n){
   const p=n.parentNode; if(!p||p.nodeName==="SCRIPT"||p.nodeName==="STYLE"||p.nodeName==="TEXTAREA") return;
+  if(p.nodeType===1&&p.getAttribute("translate")==="no") return;   // z. B. Duftname Wort für Wort (.wort): nie einzeln übersetzen
   const v=tr(n.nodeValue); if(v==null) return;
   if(p.nodeName==="OPTION"&&!p.hasAttribute("value")) p.setAttribute("value",n.nodeValue.trim());
   n.nodeValue=v;
