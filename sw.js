@@ -1,7 +1,7 @@
 /* Sillage – Offline-Speicher. Bei jeder neuen Version VERSION hochzählen. */
-const VERSION = "sillage-202612162149";
+const VERSION = "sillage-202612172138";
 const BILDER = "sillage-bilder-2";   // Name ändern = alle Fotos auf den Handys neu laden
-const SHELL = ["./", "index.html", "manifest.webmanifest", "db/duefte.js", "partner.js", "i18n/en-woerter.js", "i18n/sprache.js", "fonts/fonts.css",
+const SHELL = ["./", "index.html", "manifest.webmanifest", "db/duefte.js", "partner.js", "quiz.js", "i18n/en-woerter.js", "i18n/sprache.js", "fonts/fonts.css",
   "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -13,7 +13,7 @@ self.addEventListener("activate", e => {
 });
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== "GET" || u.origin !== location.origin || /^\/(sillage-|duft\/|marke\/|duefte\/|ratgeber\/|seo\.css|sitemap|og\.png|google)/.test(u.pathname)) return;   // z. B. Wetter, ntfy: immer live
+  if (e.request.method !== "GET" || u.origin !== location.origin || /^\/(sillage-|duft\/|marke\/|duefte\/|ratgeber\/|quiz\/|seo\.css|sitemap|og(-quiz)?\.png|google)/.test(u.pathname)) return;   // z. B. Wetter, ntfy: immer live
   // Flaschenfotos: einmal laden, dann aus dem Speicher
   if (u.pathname.includes("/db/img/") || u.pathname.includes("/img/")) {
     // sofort aus dem Speicher zeigen, im Hintergrund nachladen, damit neue Fotos ankommen

@@ -966,6 +966,13 @@ html.native .toast{top:calc(env(safe-area-inset-top,0px) + 12px)}
 .schnell b{display:block;font-size:16.5px}.schnell small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px;line-height:1.35}
 .schnell-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--metall,var(--gold))}
 .schnell-ic svg{width:20px;height:20px;fill:#2e2106;stroke:none}
+/* Duft-Quiz (quiz.js) */
+.quiz{padding-top:26px}.quiz [tabindex="-1"]:focus{outline:none}
+.qz-zeile{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;padding-right:52px}
+.qz-bar{height:6px;margin-top:10px;border-radius:6px;background:var(--line);overflow:hidden}.qz-bar i{display:block;height:100%;border-radius:6px;background:var(--metall)}
+.quiz .h1{margin:26px 0 20px}.quiz .grid .opt{min-height:64px}.quiz .grid.qz-ein{grid-template-columns:1fr}
+.qz-titel{text-align:center;font-size:29px;line-height:1.1;padding:0 44px}.qz-typ{text-align:center;margin-top:8px;font-size:15px;color:var(--muted)}.qz-typ b{color:var(--text)}
+.sheet #quizTeilen,html.dark .sheet #quizTeilen{background:#c9a24c;color:#0b1424} /* immer Gold: die Duftfarbe ist manchmal fast schwarz */
 /* Vorarbeiter-Gesamtprüfung 06.12. */
 .reset{min-height:44px}
 .azbar{width:34px}.azbar button{width:34px}
@@ -1029,6 +1036,7 @@ html.native .toast{top:calc(env(safe-area-inset-top,0px) + 12px)}
     <section class="view" id="v-kauf" aria-label="Kauftipps">
       <h1 class="h1">Was deinem Schrank fehlt</h1>
       <p class="sub" id="kaufSub"></p>
+      <button type="button" class="schnell" data-quizstart><span class="schnell-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/></svg></span><span><b>Finde deinen Signatur-Duft</b><small>Sieben kurze Fragen, dann weißt du, welcher Duft zu dir passt.</small></span></button>
       <div class="filters">
         <div class="chips" id="genChips"></div>
         <label for="budget">Budget bis <b id="budgetV"></b></label>
@@ -1757,7 +1765,7 @@ function renderStart(anim=true){
   const wechsel=!anim&&!!p&&!!vorherId&&vorherId!==p.id;
   $("#startHero").innerHTML=!p?`<div class="hero-card leerstart ${anim?"enter":""}"><span class="pro-ic">${LEER_IC}</span>
     <h2>Dein Schrank ist noch leer</h2><p>Füge deine Parfums hinzu. Danach schlägt dir Sillage jeden Tag den passenden Duft vor – nach Wetter, Uhrzeit und Anlass.</p>
-    <button class="btn" data-add>Ersten Duft hinzufügen</button></div>`:`<div class="hero-card ${anim?"enter":wechsel?"wechsel":""}" data-id="${p.id}"><div class="stage" style="height:275px">${flacon(p,235)}</div>
+    <button class="btn" data-add>Ersten Duft hinzufügen</button><button type="button" class="tlink" data-quizstart>Lieber erst das Duft-Quiz machen</button></div>`:`<div class="hero-card ${anim?"enter":wechsel?"wechsel":""}" data-id="${p.id}"><div class="stage" style="height:275px">${flacon(p,235)}</div>
     <div class="prod"><p class="brand">${p.brand}</p><h2>${woerter(p.name,anim||wechsel)}</h2><p class="conc">${p.conc}</p></div>
     <div class="match"><span>Passt zu</span><div class="bar"><i style="width:${top.pct}%"></i></div><b><span data-k="pct" data-zahl="${top.pct}">${top.pct}</span> %</b></div>
     <div class="facts">${keyNotes(p).map(n=>`<span class="note">${svg(noteIcon(n),n)}${n}</span>`).join("")}</div>
@@ -2610,8 +2618,10 @@ fotosLaden();
 // Link von einer Duft-Seite im Web (/duft/<id>/ → ?duft=<id>): Details dieses Dufts direkt öffnen, Intro dann später
 const LINK_DUFT=(()=>{try{const id=new URLSearchParams(location.search).get("duft"); return id&&DBI.get(id)||null;}catch(_){return null;}})();
 if(LINK_DUFT){ setTimeout(()=>openDetail(LINK_DUFT),900); try{history.replaceState(null,"",location.pathname);}catch(_){} }
+else if(new URLSearchParams(location.search).has("quiz")){ const ort=new URLSearchParams(location.search).get("quiz"); setTimeout(()=>quizStart(ort),900); try{history.replaceState(null,"",location.pathname);}catch(_){} }   // Link zum Duft-Quiz (quiz.js)
 else if(NEU&&!owned().length&&!localStorage.getItem("sillageIntro")) setTimeout(openIntro,1100);
 </script>
+<script src="quiz.js"></script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js");
 /* Ladescreen ausblenden, sobald die App fertig ist (mindestens ca. 0,4 Sekunden sichtbar, damit er nicht nur aufblitzt) */
 (function(){const sp=document.getElementById("splash"), nat=document.documentElement.classList.contains("native");
