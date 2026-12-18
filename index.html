@@ -141,6 +141,14 @@ canvas.dreh3d{display:block;width:56px;height:84px}
 .btn.line .anz{margin-left:8px;font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line2);border-radius:5px;padding:1px 4px}
 .kauf-b .anz{font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line2);border-radius:5px;padding:1px 4px}
 .kauf-h{font-size:12.5px;margin-top:10px}
+/* Kaufen-Knopf (preisvergleich.js): ein Shop pro Duft */
+[data-k1] [hidden]{display:none}
+.k1{margin-top:4px}.k1-preis{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;font-variant-numeric:tabular-nums}
+.k1-preis b{font-size:26px;font-weight:700;color:var(--text);flex-basis:100%}.k1-preis span{font-size:14px;color:var(--muted)}
+.k1-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:14px;border-radius:14px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:16px;text-decoration:none;text-align:center;padding:0 14px}
+.k1-btn:active{transform:scale(.98)}
+html.dark .k1-btn{color:#0b1424}
+.k1-h{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.45}.k1-h .anz{font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line2);border-radius:5px;padding:1px 4px;margin-right:4px}
 .btn.done{background:transparent;color:var(--accent);border:1px solid var(--accent)}
 .btn[disabled]{opacity:.35}
 
@@ -885,6 +893,11 @@ html.dark #v-kauf .card,html.dark .allrank,html.dark .btn.done,html.dark .btn.li
 html.dark .btn,html.dark .seg button[aria-pressed=true],html.dark .opt[aria-pressed=true],html.dark .chip[aria-pressed=true],html.dark .ov>div:nth-child(1),html.dark .when div.hi,html.dark .chips button[aria-pressed=true],html.dark .konto .ava,html.dark .lck,html.dark .azbub,html.dark .toast{color:#0b1424}
 html.dark .btn.line,html.dark .group .btn.line,html.dark .sheet .btn.line,html.dark .premium .btn{color:var(--nachtblau);background:transparent}
 html.dark .tabbar{background:#060d19;box-shadow:0 -1px 0 #1c2840}
+/* Schmale Handys und große Schrift (Safari „Text größer“ macht die Seite schmaler): nichts abschneiden */
+@media (max-width:400px){.tabbar{padding-left:2px;padding-right:2px}.tab{font-size:clamp(10px,3vw,12px);letter-spacing:-.3px}
+ .toolrow .tool{padding-left:10px;padding-right:10px;gap:6px}.webfuss{gap:0 14px}}
+@media (max-width:340px){.tab{font-size:10px;letter-spacing:-.4px}.toolrow .tool svg{display:none}}
+@media (max-width:300px){.tabbar{padding-left:0;padding-right:0}.tab{font-size:8.5px;letter-spacing:-.3px;gap:4px}.tab svg{width:21px;height:21px}}
 html.dark .sw[aria-checked=true]{background:var(--gold)}
 html.dark .premium{background:#111c30}
 html.dark body{background:#03070e}
@@ -1114,6 +1127,7 @@ html.native .toast{top:calc(env(safe-area-inset-top,0px) + 12px)}
 
 <script src="db/duefte.js"></script>
 <script src="partner.js"></script>
+<script src="preisvergleich.js"></script>
 <script src="i18n/en-woerter.js"></script><script src="i18n/sprache.js"></script>
 <script>
 /* ================= Daten ================= */
@@ -2130,6 +2144,8 @@ function openDetail(p){
    <div class="enter"><div class="stage">${DREI[p.id]&&!FOTO[p.id]?`<div class="drehzone" role="group" aria-label="3D-Ansicht: zum Drehen ziehen">${flacon(p,250)}<span class="dreh-hint" aria-hidden="true">Zum Drehen ziehen</span><button class="dreh-reset" hidden>Zurücksetzen</button></div>`:flacon(p,250)}</div>
    <div class="prod"><p class="brand">${p.brand}</p><h2>${p.name}</h2><p class="conc">${p.conc} · ${{H:"Herren",D:"Damen",U:"Unisex"}[p.g]}</p></div>
    <div class="fams">${p.fam.map(f=>`<span>${f}</span>`).join("")}</div></div>
+   ${p.owned?"":`<div class="blk k1" data-k1 ${p.price!=null?"":"hidden"}><div data-pv="${p.id}" hidden></div>${p.price!=null?`<p class="k1-alt k1-preis"><b>${euroC(p.price)}</b><span>${p.ml?p.ml+" ml · ":""}Preis ungefähr, kann sich ändern.</span></p>`:""}</div>
+   <button class="btn" id="wishBtn">${S.wish.includes(p.id)?"Von der Wunschliste nehmen":"Auf die Wunschliste"}</button>${DBI.has(p.id)?`<button class="btn line" id="ownBtn">Hab ich schon – in meinen Schrank</button>`:""}`}
    <div class="blk"><h3>Duftnoten</h3>${(p.top.length+p.heart.length+p.base.length)?tier("Kopf",p.top)+tier("Herz",p.heart)+tier("Basis",p.base):`<p class="hint" style="margin-top:6px">Für diesen Duft haben wir die Noten noch nicht. Familie und Eigenschaften sind aus dem Namen geschätzt.</p>`}</div>
    <div class="blk"><h3>Eigenschaften</h3>
     ${[["Haltbarkeit",p.lon,`ca. ${lonH(p.lon)} Std.`],["Projektion",p.proj,["","sehr nah","nah","mittel","stark","sehr stark"][p.proj]],["Schwere",p.weight,["","sehr leicht","leicht","mittel","schwer","sehr schwer"][p.weight]]].map(([n,v,t])=>`<div class="meter">${n}<div class="bar"><i style="width:${v*20}%"></i></div><em>${t}</em></div>`).join("")}
@@ -2144,11 +2160,12 @@ function openDetail(p){
        <details class="allrank fototipps"><summary>So gelingt das Foto</summary><ul><li>Heller, einfarbiger Hintergrund, am besten eine weiße Wand oder ein Blatt Papier</li><li>Viel Licht, am besten Tageslicht am Fenster, ohne Blitz</li><li>Flasche gerade von vorne, ganz im Bild und mit etwas Rand</li><li>Nur die Flasche im Bild, keine Hand und keine anderen Dinge</li><li>Keine grellen Spiegelungen, also nicht direkt unter eine Lampe stellen</li></ul></details>
        <button class="btn line" id="fotoBtn">${FOTO[p.id]?"Foto ändern":"Eigenes Foto hinzufügen"}</button><input type="file" id="fotoIn" accept="image/*" hidden>
        ${FOTO[p.id]?`<button class="btn line" id="fotoWeg">Foto entfernen</button>`:""}</div>
-      ${pctLeft(p)<=30?kaufBlock(p,"Nachkaufen"):""}
+      ${pctLeft(p)<=30?`<div class="blk k1" data-k1 hidden><h3>Nachkaufen</h3><div data-pv="${p.id}" hidden></div></div>`:""}
       <button class="btn" data-log="${p.id}">Getragen eintragen</button>
       <div class="rm" id="rmBox"><button class="rmbtn" id="rmBtn">Aus dem Schrank entfernen</button></div>`
-     :`<div class="blk">${p.price!=null?`<h3>${euroC(p.price)}</h3><p class="sub" style="margin-top:0">${p.ml?p.ml+" ml · ":""}${p.shopName?"bei "+p.shopName+" · ":""}Preis ungefähr, kann sich ändern.</p>`:`<h3>Preis unbekannt</h3><p class="sub" style="margin-top:0">Für diesen Duft haben wir noch keinen Shop-Preis.</p>`}</div><button class="btn" id="wishBtn">${S.wish.includes(p.id)?"Von der Wunschliste nehmen":"Auf die Wunschliste"}</button>${kaufBlock(p,"Kaufen bei")}${p.url?(l=>`<a class="btn line" href="${l.url}" target="_blank" rel="${l.anz?"sponsored noopener":"noopener"}">Im Shop ansehen · ${p.shopName}${l.anz?`<span class="anz">Anzeige</span>`:""}</a>`)(shopLink(p)):""}${DBI.has(p.id)?`<button class="btn line" id="ownBtn">Hab ich schon – in meinen Schrank</button>`:""}`}`;
+     :""}`;
   sh.scrollTop=0; $("#phone").classList.add("open"); $("#closeSheet").onclick=closeSheet;
+  if(window.SillagePreise) SillagePreise.fuelle(sh);   // Kaufen-Knopf (ein Shop); ohne Netz bleibt der ungefähre Preis stehen
   sh.querySelectorAll("[data-star]").forEach(b=>b.onclick=()=>{p.rating=+b.dataset.star;save();sh.querySelectorAll("[data-star]").forEach(x=>x.classList.toggle("on",+x.dataset.star<=p.rating));});
   const cb=$("#complBtn"); if(cb) cb.onclick=()=>{p.compl=(p.compl||0)+1;save();haptic();$("#complV").textContent=p.compl;toast("Kompliment gezählt");renderStart(false);};
   const me=$("#mlEdit"); if(me) me.onchange=()=>{const v=parseFloat(String(me.value).replace(",",".")); if(!(v>=1&&v<=1000)){me.value=p.ml;toast("Bitte 1 bis 1000 ml");return;} const k=p.left/p.ml; p.ml=Math.round(v*10)/10; p.left=+(k*p.ml).toFixed(2); save(); renderSchrank(); toast(`Flaschengröße: ${p.ml} ml`);};
@@ -2256,48 +2273,26 @@ function loadWx(){
 }
 function cityWx(){cityPos(SET.city).then(r=>r?wxAt(r.latitude,r.longitude,r.name):(S.wxErr=`„${SET.city}“ nicht gefunden`,renderEinst())).catch(()=>{}).finally(()=>{ if(S.wxLaedt&&!S.liveWx){ S.wxLaedt=false; renderStart(false); } });}
 
-/* ================= Partnerlinks (IDs nur in partner.js eintragen) ================= */
-function kaufLinks(p){
-  const P=window.SILLAGE_PARTNER; if(!P||!P.shops) return [];
-  const q=encodeURIComponent(`${p.brand} ${p.name}`);
-  return P.shops.filter(s=>s.an&&(!s.produkte||s.produkte[p.id])).map(s=>{
-    const ziel=s.produkte?s.seite.replace("{p}",s.produkte[p.id]):s.suche.replace("{q}",q); let url=ziel,anz=false;
-    if(s.netz==="awin"&&P.awin&&s.mid){url=`https://www.awin1.com/cread.php?awinmid=${encodeURIComponent(s.mid)}&awinaffid=${encodeURIComponent(P.awin)}&ued=${encodeURIComponent(ziel)}`;anz=true;}
-    else if(s.netz==="vorlage"&&s.vorlage&&s.vorlage.includes("{url}")){url=s.vorlage.replace("{url}",encodeURIComponent(ziel));anz=true;}
-    else if(s.netz==="tag"&&s.tag){url=ziel+(ziel.includes("?")?"&":"?")+"tag="+encodeURIComponent(s.tag);anz=true;}
-    return {name:s.name,url,anz};
-  });
-}
-// „Im Shop ansehen“: Datenbank-Link, bei freigeschaltetem Awin-Shop (partner.js → direkt) als Partnerlink
-function shopLink(p){
-  const P=window.SILLAGE_PARTNER; let h=""; try{h=new URL(p.url).hostname;}catch(e){return {url:p.url,anz:false};}
-  const d=P&&P.awin&&(P.direkt||[]).find(x=>x.an&&x.mid&&x.domain===h);
-  return d?{url:`https://www.awin1.com/cread.php?awinmid=${encodeURIComponent(d.mid)}&awinaffid=${encodeURIComponent(P.awin)}&ued=${encodeURIComponent(p.url)}`,anz:true}:{url:p.url,anz:false};
-}
-// Kennzeichnung direkt am Link („Anzeige“) + Erklärung darunter (§ 5a Abs. 4 UWG, § 6 DDG)
-function kaufBlock(p,titel){
-  const L=kaufLinks(p); if(!L.length) return "";
-  const anz=L.some(l=>l.anz);
-  return `<div class="blk kauf"><h3>${titel}</h3><div class="kauf-l">${L.map(l=>`<a class="kauf-b" href="${l.url}" target="_blank" rel="${l.anz?"sponsored noopener":"noopener"}">${l.name}${l.anz?`<span class="anz">Anzeige</span>`:""}</a>`).join("")}</div><p class="sub kauf-h">${anz?"Mit „Anzeige“ markierte Links sind Partnerlinks: Kaufst du darüber, bekommt Sillage eine kleine Provision. Dein Preis bleibt gleich.":"Öffnet die Suche im Shop. Preise und Verfügbarkeit stehen dort."}</p></div>`;
-}
+/* Kaufen-Knopf: siehe preisvergleich.js (ein Partnershop pro Duft, Shops und Provisionen in werkzeuge/preise_holen.py) */
 
 /* ================= Rechtliches ================= */
 const LEGAL={
  datenschutz:`<h2>Datenschutz</h2>
-  <h3>Kurz gesagt</h3><p>Sillage speichert deine Sammlung nur auf deinem Gerät, im Browser. Es gibt kein Werbe-Tracking. Besuche zählen wir ohne Cookies und ohne deine IP-Adresse dauerhaft zu speichern (siehe Besucherstatistik). Sonst gehen Daten nur an Dienste, die eine Funktion braucht (Wetter, Duft vorschlagen), siehe unten.</p>
+  <h3>Kurz gesagt</h3><p>Sillage speichert deine Sammlung nur auf deinem Gerät, im Browser. Es gibt kein Werbe-Tracking. Besuche zählen wir ohne Cookies und ohne deine IP-Adresse dauerhaft zu speichern (siehe Besucherstatistik). Sonst gehen Daten nur an Dienste, die eine Funktion braucht (Wetter, Duft vorschlagen, Preis für den Kaufen-Knopf), siehe unten.</p>
   <h3>Duft vorschlagen</h3><p>Wenn du einen fehlenden Duft vorschlägst, senden wir nur, was du ins Formular einträgst (Name, Marke, freiwillig Art und Notiz), über den Mitteilungsdienst ntfy.sh an uns, damit wir ihn in die Datenbank aufnehmen können. Dabei wird technisch deine IP-Adresse übertragen; wir speichern sie nicht. Das ist freiwillig.</p>
   <h3>Was auf dem Gerät gespeichert wird</h3><ul><li>Deine Düfte, Füllstände, Bewertungen und Komplimente</li><li>Was du wann getragen hast</li><li>Wunschliste und Einstellungen</li><li>Eigene Flakon-Fotos, falls du welche hinzufügst</li></ul>
   <h3>Kamera und Fotos</h3><p>Die Kamera oder deine Fotos nutzt die App nur, wenn du selbst ein Foto von deinem Flakon hinzufügst. Das Freistellen passiert direkt auf deinem Gerät. Das Foto bleibt auf deinem Gerät und wird nicht übertragen.</p>
   <h3>Wetter und Standort</h3><p>Für passende Vorschläge fragt die App das aktuelle Wetter bei Open-Meteo (open-meteo.com) ab. Dabei wird dein ungefährer Standort (auf etwa 1 km gerundet) oder die eingestellte Stadt übertragen – sonst nichts. GPS nutzt die App nur, wenn du es erlaubst; du kannst es in den Einstellungen ausschalten.</p>
   <h3>Mitteilungen</h3><p>Erinnerungen (Tagesvorschlag, Getragen eintragen, Flakon fast leer) plant die iPhone-App nur auf deinem Gerät. Dafür werden keine Daten an uns oder Dritte geschickt. Ausschalten kannst du sie in den Einstellungen der App oder des iPhones.</p>
-  <h3>Shop-Links und Partnerlinks</h3><p>„Im Shop ansehen“ und die Knöpfe unter „Kaufen bei“ öffnen die Seite des Shops im Browser. Ab da gilt dessen Datenschutz. Links mit dem Hinweis „Anzeige“ sind Partnerlinks (Affiliate-Links) über Partnernetzwerke wie Awin: Beim Antippen setzt das Netzwerk bzw. der Shop ein Cookie oder eine Kennung, damit ein Kauf Sillage zugeordnet werden kann. Sillage selbst bekommt dabei keine Daten über dich oder deinen Einkauf, nur die Höhe der Provision. Wenn du keine Partnerlinks nutzen willst, ruf den Shop einfach direkt auf.</p>
+  <h3>Shop-Links und Partnerlinks</h3><p>Der Knopf „Kaufen bei …“ öffnet die Seite des Shops im Browser. Ab da gilt dessen Datenschutz. Er ist mit „Anzeige“ gekennzeichnet, denn er ist ein Partnerlink (Affiliate-Link) über das Partnernetzwerk Awin: Beim Antippen setzt das Netzwerk bzw. der Shop ein Cookie oder eine Kennung, damit ein Kauf Sillage zugeordnet werden kann. Sillage selbst bekommt dabei keine Daten über dich oder deinen Einkauf, nur die Höhe der Provision. Wenn du keine Partnerlinks nutzen willst, ruf den Shop einfach direkt auf.</p>
+  <h3>Kaufen-Knopf</h3><p>Preis und Shop für den Kaufen-Knopf lädt Sillage von unserer Webseite bei GitHub Pages (GitHub Inc., USA). Dabei verarbeitet GitHub technisch nötige Daten wie deine IP-Adresse. An die Shops wird dabei nichts übertragen, erst wenn du einen Shop antippst.</p>
   <h3>Hilfe- und Rechtsseiten im Web</h3><p>Diese Web-App sowie die Hilfe- und Rechtsseiten liegen bei GitHub Pages (GitHub Inc., USA). Beim Aufruf verarbeitet GitHub technisch nötige Daten wie deine IP-Adresse. Deine Sammlung wird dabei nicht übertragen.</p>
   <h3>Besucherstatistik (nur Webseite)</h3><p>Auf der Webseite schroderti.github.io zählen wir Besuche, um zu sehen, was gut ankommt. In der iPhone-App wird nichts gezählt. Wir nutzen dafür GoatCounter (Martin Tournoij, Irland; Server in Deutschland und Finnland). Gezählt werden die aufgerufene Seite, die Webseite oder das Link-Kürzel, über das du kommst, Browser, Betriebssystem, Land und angeklickte Shop-Links.</p><p>Dafür setzen wir keine Cookies. Beim Zählen wird technisch deine IP-Adresse übertragen. GoatCounter speichert sie nicht dauerhaft, sondern behält sie höchstens 8 Stunden im Arbeitsspeicher, um doppelte Besuche zu erkennen. Wir sehen nur Summen, keine einzelnen Personen. Rechtsgrundlage ist unser berechtigtes Interesse an einer einfachen Statistik (Art. 6 Abs. 1 lit. f DSGVO).</p><p>Du kannst jederzeit widersprechen: Öffne den Link unten, dann merkt sich dein Browser, dass du nicht gezählt werden willst. Auch die Browser-Einstellungen „Do Not Track“ und „Global Privacy Control“ beachten wir.</p><p><a href="https://schroderti.github.io/?nicht-zaehlen" target="_blank" rel="noopener">Nicht mitzählen</a></p>
   <h3>Deine Rechte</h3><p>Du kannst alle Daten jederzeit selbst löschen (Einstellungen › Schrank zurücksetzen) oder als Datei sichern. Fragen und Auskunft: <a href="mailto:stim90111@gmail.com">stim90111@gmail.com</a></p>
   <h3>Verantwortlich</h3><p>Tim Schröder<br>Herzog-Heinrich-Ring 11<br>84307 Eggenfelden<br>Deutschland</p>`,
  nutzung:`<h2>Nutzungsbedingungen</h2>
   <h3>Vorschläge sind Vorschläge</h3><p>Sillage schlägt Düfte nach Wetter, Anlass und deiner Sammlung vor. Das ist eine Empfehlung, keine Garantie, dass ein Duft dir gefällt.</p>
-  <h3>Preise</h3><p>Preise in den Kauftipps sind ungefähre Werte aus Online-Shops, in Euro umgerechnet und auf 100 ml bezogen. Der echte Preis steht beim Shop.</p>
+  <h3>Preise</h3><p>Preise in den Kauftipps sind ungefähre Werte aus Online-Shops, in Euro umgerechnet und auf 100 ml bezogen. Der echte Preis steht beim Shop.</p><p>Der Kaufen-Knopf führt zu einem unserer Partnershops, der den Duft laut seiner Produktliste führt. Welchen Shop wir zeigen, hängt auch von unserer Provision ab; es ist kein Preisvergleich. Die Preise kommen einmal am Tag von den Shops. Es gilt immer der Preis im Shop.</p>
   <h3>Bilder und Namen</h3><p>Marken- und Produktnamen gehören den jeweiligen Herstellern. Sillage ist mit keiner Marke verbunden.</p>
   <!--PRO--><h3>Sillage Pro</h3><p>Sillage Pro gibt es als Monatsabo (2,99 €), Jahresabo (19,99 €), beide Abos mit 3 Tagen gratis zum Testen, oder einmal für immer (24,99 €). Bezahlt wird über deine Apple-ID. Ein Abo verlängert sich automatisch, wenn es nicht spätestens 24 Stunden vor Ablauf gekündigt wird. Kündigen kannst du jederzeit in den iPhone-Einstellungen unter deinem Namen › Abonnements.</p><!--/PRO-->`,
  impressum:`<h2>Impressum</h2>

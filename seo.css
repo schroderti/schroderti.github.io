@@ -20,6 +20,10 @@ section{margin:34px 0}.intro{font-size:18px;color:var(--text)}.klein{font-size:1
 .cta{background:linear-gradient(135deg,#1a2a47,#2a2314);border:1px solid var(--linie);border-radius:22px;padding:22px}
 .kauf-l{display:flex;flex-wrap:wrap;gap:10px}.kauf-b{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--linie);background:var(--karte);color:var(--text);text-decoration:none;font-weight:600}
 .kauf-b:hover{border-color:var(--gold)}.kauf [hidden]{display:none}
+.k1{margin:6px 0 4px;max-width:520px}.kauf1{margin:22px 0}.k1-preis{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:0;font-variant-numeric:tabular-nums}
+.k1-preis b{font-size:28px;flex-basis:100%}.k1-preis span{font-size:15px;color:var(--grau)}
+.k1-btn{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:14px;padding:0 18px;border-radius:14px;background:var(--gold);color:#0b1424;font-weight:700;font-size:17px;text-decoration:none;text-align:center}
+.k1-btn:hover{filter:brightness(1.08)}.k1-h{font-size:14px;color:var(--grau);margin:10px 0 0}.k1-h .anz{margin-right:4px}
 .anz{font-size:12px;font-weight:600;color:var(--grau);border:1px solid var(--linie);border-radius:6px;padding:0 6px}
 .liste{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 .liste a{display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:10px 14px;border-radius:14px;background:var(--karte);border:1px solid var(--linie);text-decoration:none;color:var(--text)}

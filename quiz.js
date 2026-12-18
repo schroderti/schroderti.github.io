@@ -1,5 +1,5 @@
 /* Sillage – Duft-Quiz: 7 kurze Fragen → „Signatur-Duft“ aus der Duft-Datenbank, mit Bild zum Teilen und Kauf-Links.
-   Wird nach dem Hauptskript in index.html geladen und nutzt dessen Funktionen (flacon, setTone, kaufBlock, …).
+   Wird nach dem Hauptskript in index.html geladen und nutzt dessen Funktionen (flacon, setTone, …).
    Öffnen: quizStart()  ·  Link von außen: /?quiz=1 oder mit erster Antwort /?quiz=meer (Seite /quiz/, werkzeuge/quiz_seite.py).
    Die Auswahl hängt nie davon ab, ob es für einen Duft einen Partnerlink gibt. Englische Texte: i18n/quiz-en.txt */
 const QUIZ_LINK="https://schroderti.github.io/"+(EN?"?quiz=1":"quiz/");   // die Seite /quiz/ gibt es nur auf Deutsch
@@ -84,13 +84,14 @@ function quizErgebnis(){
    <div class="prod"><p class="brand">${p.brand}</p><h2>${woerter(p.name,true)}</h2><p class="conc">${p.conc}</p></div>
    <button type="button" class="btn" id="quizTeilen">Ergebnis teilen</button></div>
    <div class="blk"><h3>Darum passt er zu dir</h3>${reasonsHTML(quizGruende(p,a))}</div>
-   ${hab?`<p class="sub">Den hast du schon im Schrank. Gute Wahl!</p>`:`<div class="blk"><h3>${euroC(p.price)}</h3><p class="sub" style="margin-top:0">${p.ml?p.ml+" ml · ":""}Preis ungefähr, kann sich ändern.</p></div>`}
-   ${kaufBlock(p,hab?"Nachkaufen":"Kaufen bei")}
+   ${hab?`<p class="sub">Den hast du schon im Schrank. Gute Wahl!</p>`:`<div class="blk k1" data-k1><div data-pv="${p.id}" hidden></div><p class="k1-alt k1-preis"><b>${euroC(p.price)}</b><span>${p.ml?p.ml+" ml · ":""}Preis ungefähr, kann sich ändern.</span></p></div>`}
+   ${hab?`<div class="blk k1" data-k1 hidden><h3>Nachkaufen</h3><div data-pv="${p.id}" hidden></div></div>`:""}
    ${hab?"":`<button type="button" class="btn line" id="quizWunsch">${wunsch()}</button>`}
    <button type="button" class="btn line" data-open="${p.id}">Alle Details</button>
    ${rest.length?`<div class="blk"><h3>Auch nah dran</h3><ul class="flist">${rest.map(q=>`<li><button type="button" class="frow" data-open="${q.id}"><span class="fth">${flacon(q,56)}</span><span class="fn"><b>${q.name}</b><small>${q.brand}</small></span><span class="kp">${euroC(q.price)}</span></button></li>`).join("")}</ul></div>`:""}
    <button type="button" class="tlink" id="quizNeu">Quiz neu starten</button>`;
   $("#closeSheet").onclick=closeSheet; sh.scrollTop=0; quizFokus();
+  if(window.SillagePreise) SillagePreise.fuelle(sh);
   $("#quizTeilen").onclick=e=>quizTeilen(p,QUIZ_ORT[a.ort].typ,e.currentTarget);
   $("#quizNeu").onclick=()=>quizStart();
   const w=$("#quizWunsch"); if(w) w.onclick=()=>{ toggleWish(p.id); w.textContent=wunsch(); };
