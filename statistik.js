@@ -1,7 +1,7 @@
 /* Sillage – Besucherstatistik der Webseite (GoatCounter, ohne Cookies). Nur im Pages-Build, nie in der iPhone-App.
    Wird von pages_bauen.py eingebaut. Gezählt werden Seitenaufrufe und Klicks auf Shop-Links, siehe Datenschutz. */
 (function () {
-  var KONTO = "sillage", SHOPS = {"14598": "Flaconi", "31081": "top Parfümerie", "126331": "Parfivo", "131715": "Scento (Proben)", "14336": "OTTO", "13643": "Kastner & Öhler", "84317": "Parfumdreams", "14868": "Pieper", "66754": "Schuback", "35457": "Parfümerie CB", "7624": "Lookfantastic", "73127": "Parfumgroup"}, HOST = "schroderti.github.io", AUS = "sillage-nicht-zaehlen";
+  var KONTO = "sillage", SHOPS = {"14598": "Flaconi", "31081": "top Parfümerie", "126331": "Parfivo", "131715": "Scento (Proben)", "14336": "OTTO", "129677": "Cosmetière", "13643": "Kastner & Öhler", "84317": "Parfumdreams", "14868": "Pieper", "66754": "Schuback", "35457": "Parfümerie CB", "7624": "Lookfantastic", "73127": "Parfumgroup"}, HOST = "schroderti.github.io", AUS = "sillage-nicht-zaehlen";
   var q = new URLSearchParams(location.search), aus = false;
   try {
     if (q.has("nicht-zaehlen")) {
