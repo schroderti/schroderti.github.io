@@ -6,6 +6,15 @@ a{color:var(--gold-hi)}a:focus-visible{outline:2px solid var(--gold-hi);outline-
 .logo{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--text);text-decoration:none;font:24px 'DM Serif Display',Georgia,serif}.logo img{border-radius:9px}
 .app-knopf,.gross{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--gold);color:#0b1424;font-weight:650;text-decoration:none}
 .app-knopf:hover,.gross:hover{background:var(--gold-hi)}
+.kopf-r{display:flex;align-items:center;gap:8px}.mk-kopf{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:999px;color:var(--text)}.mk-kopf svg{fill:none;stroke:currentColor;stroke-width:1.8}.mk-kopf:hover{color:var(--gold-hi)}
+.mk-zahl{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--gold);color:#0b1424;font-size:13px;font-weight:700;line-height:18px;text-align:center}
+.mk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--linie);background:var(--karte);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+.mk svg{fill:none;stroke:currentColor;stroke-width:1.8}.mk[aria-pressed="true"]{border-color:var(--gold);color:var(--gold-hi)}.mk[aria-pressed="true"] svg{fill:currentColor}.mk:hover{border-color:var(--gold)}
+.mk:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}.mk-mini{flex:none;width:44px;padding:0;justify-content:center}.mk[hidden],.mk-info[hidden]{display:none}
+.mk-zeile{margin:18px 0}.mk-info{font-size:15px;color:var(--grau);margin:10px 0 0;max-width:560px}.mk-gut{color:var(--text);border-left:3px solid #5fbf8a;padding-left:12px}.mk-gut-t{color:#7fd6a5}
+.mk-banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:18px 0 0;padding:12px 8px 12px 16px;border-radius:16px;border:1px solid #2f6b4c;background:#122a22}.mk-banner p{flex:1 1 240px;margin:0}
+.mk-banner a{display:inline-flex;align-items:center;min-height:44px;font-weight:650}.mk-banner button{min-width:44px;min-height:44px;border:0;background:none;color:var(--grau);font-size:24px;cursor:pointer}
+.mk-liste{list-style:none;padding:0;margin:0;display:grid;gap:14px}.mk-billiger{border-color:#2f6b4c}.mk-leer{font-size:17px}
 main{max-width:760px;margin:0 auto;padding:20px 20px 40px}
 h1{font:400 clamp(34px,7vw,52px)/1.1 'DM Serif Display',Georgia,serif;margin:12px 0 18px}h1 span{display:block;font:500 17px/1.4 'Mona Sans',system-ui,sans-serif;color:var(--grau);margin-top:8px}
 h2{font:400 26px/1.2 'DM Serif Display',Georgia,serif;margin:0 0 12px}h3{font-size:14px;letter-spacing:.02em;color:var(--grau);margin:0 0 4px;font-weight:600}

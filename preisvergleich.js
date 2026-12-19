@@ -33,5 +33,114 @@ window.SillagePreise=(()=>{
     for(let u=box.closest("[data-k1]");u;u=u.parentElement&&u.parentElement.closest("[data-k1]")) u.hidden=false;   // auch äußere Kästen zeigen
   }
   function fuelle(wurzel){ (wurzel||document).querySelectorAll("[data-pv]").forEach(eins); }
-  return {fuelle};
+  // aktuelles Angebot eines Dufts für Merkliste/Preisalarm: {cent, ml, shop, stand} oder null
+  async function angebot(id){
+    const j=await laden(id), o=j&&j.d[id];
+    if(!o||!j.s[o[0]]||!o[2]||!(Date.now()-Date.parse(j.stand)<ALT)) return null;
+    return {cent:o[2], ml:o[3]||null, shop:j.s[o[0]][0].replace(/ \(Proben\)$/,""), stand:j.stand};
+  }
+  return {fuelle, angebot, euro};
+})();
+
+/* Sillage – Merkliste und Preisalarm (Tims Wunsch 19.12.2026), kostenlos und ohne Konto.
+ *
+ * Gespeichert wird nur auf dem Gerät (localStorage "sillageMerk"): [{id, n: Name, b: Marke, t: gemerkt am, c: Preis in Cent
+ * beim Merken, ml: Größe dazu, g: zuletzt gemeldeter Preis}]. Webseite (Duft- und Ratgeberseiten, /merkliste/) und App
+ * (Wunschliste) nutzen dieselbe Liste. Preisalarm: Beim nächsten Besuch vergleicht die Seite den heutigen Preis aus dem
+ * täglichen Abruf (7:10 Uhr) mit dem Preis beim Merken. Billiger = gleiche Größe, mindestens 1 € und 3 % günstiger.
+ */
+window.SillageMerk=(()=>{
+  const K="sillageMerk", P=window.SillagePreise;
+  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const lies=()=>{try{const l=JSON.parse(localStorage.getItem(K)||"null"); return Array.isArray(l)?l.filter(x=>x&&x.id):null;}catch(_){return null;}};
+  const alle=()=>lies()||[];
+  const schreib=l=>{try{localStorage.setItem(K,JSON.stringify(l));}catch(_){} try{dispatchEvent(new Event("sillagemerk"));}catch(_){}};
+  const hat=id=>alle().some(x=>x.id===id);
+  async function preisMerken(id){
+    const o=await P.angebot(id); if(!o) return false;
+    const l=alle(), x=l.find(x=>x.id===id); if(x&&x.c==null){x.c=o.cent; x.ml=o.ml; x.sh=o.shop; schreib(l); return true;} return false;
+  }
+  function dazu(id,n,b){ const l=alle(); if(l.some(x=>x.id===id)) return Promise.resolve(false); l.unshift({id,n,b,t:Date.now()}); schreib(l); return preisMerken(id); }
+  function weg(id){ schreib(alle().filter(x=>x.id!==id)); }
+  // für die App: ihre Wunschliste [{id,n,b}] übernehmen, gemerkte Preise bleiben erhalten
+  function setze(eintraege){
+    const alt=new Map(alle().map(x=>[x.id,x]));
+    const l=eintraege.map(e=>Object.assign({t:Date.now()},alt.get(e.id)||{},e));
+    if(JSON.stringify(l)!==JSON.stringify(alle())) schreib(l);
+    l.filter(x=>x.c==null).slice(0,40).forEach(x=>preisMerken(x.id));
+  }
+  // Stand eines gemerkten Dufts: {x, neu: Angebot, billiger: Cent gespart} (neu null ohne aktuelles Angebot)
+  async function stand(x){
+    const neu=await P.angebot(x.id);
+    const gleich=neu&&(x.ml!=null&&neu.ml!=null?x.ml===neu.ml:x.ml==null&&neu.ml==null&&!!x.sh&&x.sh===neu.shop);
+    const billiger=neu&&x.c&&gleich&&x.c-neu.cent>=100&&neu.cent<=x.c*.97?x.c-neu.cent:0;
+    return {x,neu,billiger};
+  }
+  const billigere=async()=>(await Promise.all(alle().filter(x=>x.c).map(stand))).filter(s=>s.billiger);
+  const datum=t=>new Date(t).toLocaleDateString("de-DE",{day:"numeric",month:"numeric"});
+  const satz=s=>`${esc(s.x.n)} kostet jetzt ${P.euro(s.neu.cent)} statt ${P.euro(s.x.c)}${s.x.t?` (gemerkt am ${datum(s.x.t)})`:""}.`;
+  // einmal je neuem Preis melden
+  function gemeldet(liste){ const l=alle(); let n=0; liste.forEach(s=>{const x=l.find(y=>y.id===s.x.id); if(x&&x.g!==s.neu.cent){x.g=s.neu.cent;n++;}}); if(n) schreib(l); }
+  const neueMeldungen=async()=>(await billigere()).filter(s=>s.x.g!==s.neu.cent);
+
+  /* ---------- Webseite (Duft-, Ratgeber-, Markenseiten, /merkliste/) ---------- */
+  const HERZ='<svg viewBox="0 0 26 24" width="20" height="20" aria-hidden="true"><path d="M13 20.6C6.4 16 1.6 12.2 1.6 7.2 1.6 4.1 4 1.6 7.2 1.6c2.4 0 4.4 1.3 5.8 3.4 1.4-2.1 3.4-3.4 5.8-3.4 3.2 0 5.6 2.5 5.6 5.6 0 5-4.8 8.8-11.4 13.4z"/></svg>';
+  function knopf(b){
+    const an=hat(b.dataset.merk), kurz=b.classList.contains("mk-mini");
+    b.setAttribute("aria-pressed",an);
+    if(kurz) b.setAttribute("aria-label",`${b.dataset.n?b.dataset.n+" ":""}merken`); else b.removeAttribute("aria-label");
+    b.innerHTML=HERZ+(kurz?"":`<span>${an?"Gemerkt":"Merken"}</span>`);
+  }
+  function zahl(){ const n=alle().length; document.querySelectorAll(".mk-zahl").forEach(z=>{z.textContent=n?String(n):""; z.hidden=!n;}); }
+  async function hinweise(){   // auf der Duftseite: „billiger geworden“ beim gemerkten Duft
+    for(const h of document.querySelectorAll("[data-merk-info]")){
+      const x=alle().find(y=>y.id===h.dataset.merkInfo);
+      if(!x){h.hidden=true; continue;}
+      const s=await stand(x);
+      h.innerHTML=s.billiger?`<b>Preisalarm:</b> ${satz(s)} Du sparst ${P.euro(s.billiger)}.`
+        :`Gemerkt${x.t?` am ${datum(x.t)}`:""}${x.c?` für ${P.euro(x.c)}`:""}. Wird der Duft billiger, siehst du es hier, auf deiner <a href="/merkliste/">Merkliste</a> und in der App.`;
+      h.classList.toggle("mk-gut",!!s.billiger); h.hidden=false;
+      if(s.billiger) gemeldet([s]);
+    }
+  }
+  async function banner(){   // auf allen anderen Seiten: kurzer Hinweis, wenn ein gemerkter Duft billiger wurde
+    if(document.querySelector("[data-merkliste],[data-merk-info]")) return;
+    const l=await neueMeldungen(); if(!l.length) return;
+    const m=document.querySelector("main"); if(!m) return;
+    const d=document.createElement("div"); d.className="mk-banner";
+    d.innerHTML=`<p role="alert"><b>Preisalarm:</b> ${l.length===1?satz(l[0]):`${l.length} Düfte auf deiner Merkliste sind billiger geworden.`}</p><a href="/merkliste/">Zur Merkliste</a><button type="button" aria-label="Hinweis schließen">×</button>`;
+    d.querySelector("button").onclick=()=>d.remove();
+    m.prepend(d); gemeldet(l);
+  }
+  async function liste_(box){   // /merkliste/
+    const l=alle();
+    if(!l.length){ box.innerHTML='<p class="mk-leer">Noch nichts gemerkt. Tippe auf einer Duftseite oder in einem Ratgeber auf <b>Merken</b>. Wir merken uns den Preis und zeigen dir hier, wenn er fällt.</p><p><a class="gross" href="/duefte/">Düfte ansehen</a></p>'; return; }
+    const st=await Promise.all(l.map(stand));
+    box.innerHTML=`<p class="klein">${l.length} ${l.length===1?"Duft":"Düfte"} gemerkt${st.some(s=>s.billiger)?` · <b class="mk-gut-t">${st.filter(s=>s.billiger).length} billiger geworden</b>`:""}</p><ul class="mk-liste">`+
+      st.sort((a,b)=>b.billiger-a.billiger).map(s=>`<li class="rg-duft${s.billiger?" mk-billiger":""}">
+<div class="rg-kopf"><div class="rg-name"><h2><a href="/duft/${encodeURIComponent(s.x.id)}/">${esc(s.x.n||s.x.id)}</a></h2><p>${esc(s.x.b||"")}</p></div>
+<button type="button" class="mk mk-mini" data-merk="${esc(s.x.id)}" data-n="${esc(s.x.n)}" data-b="${esc(s.x.b)}"></button></div>
+${s.billiger?`<p class="mk-info mk-gut"><b>Preisalarm:</b> ${satz(s)} Du sparst ${P.euro(s.billiger)}.</p>`:s.x.c?`<p class="klein">Gemerkt am ${datum(s.x.t)} für ${P.euro(s.x.c)}${s.neu?`, heute ${P.euro(s.neu.cent)}`:""}.</p>`:s.x.t?`<p class="klein">Gemerkt am ${datum(s.x.t)}.</p>`:""}
+<div data-k1 hidden><div class="k1" data-pv="${esc(s.x.id)}" hidden></div></div></li>`).join("")+"</ul>";
+    gemeldet(st.filter(s=>s.billiger));
+    box.querySelectorAll("[data-merk]").forEach(knopf); P.fuelle(box);
+  }
+  function seite(){
+    document.addEventListener("click",e=>{
+      const b=e.target.closest("[data-merk]"); if(!b) return;
+      const id=b.dataset.merk;
+      const liste=b.closest("[data-merkliste]");
+      if(hat(id)){ weg(id); if(liste){ b.closest("li").remove(); if(!alle().length) liste_(liste); } }
+      else dazu(id,b.dataset.n,b.dataset.b).then(hinweise);
+      document.querySelectorAll(`[data-merk="${CSS.escape(id)}"]`).forEach(knopf); zahl(); hinweise();
+    });
+    document.querySelectorAll("[data-merk]").forEach(b=>{knopf(b); b.hidden=false;});
+    document.querySelectorAll(".mk-js").forEach(x=>x.hidden=false);
+    zahl(); hinweise(); banner();
+    const box=document.querySelector("[data-merkliste]"); if(box) liste_(box);
+    // fehlende Preise nachholen (z. B. beim Merken kein Netz), danach Hinweise neu zeichnen
+    Promise.all(alle().filter(x=>x.c==null).slice(0,40).map(x=>preisMerken(x.id))).then(r=>{ if(r.some(Boolean)){ hinweise(); if(box) liste_(box);} });
+    addEventListener("storage",e=>{if(e.key===K){document.querySelectorAll("[data-merk]").forEach(knopf); zahl(); hinweise(); if(box) liste_(box);}});
+  }
+  return {alle, ids:()=>{const l=lies(); return l&&l.map(x=>x.id);}, hat, dazu, weg, setze, stand, billigere, neueMeldungen, gemeldet, satz, seite};
 })();

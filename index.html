@@ -788,6 +788,7 @@ button,.btn,a,select{touch-action:manipulation;-webkit-tap-highlight-color:trans
 .fth{flex:0 0 44px;display:flex;justify-content:center}
 .fn{flex:1;min-width:0}.fn b{display:block;font-family:var(--head);font-weight:400;font-size:16px;color:var(--nachtblau);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fn small{font-size:13px;color:var(--muted)}
+.fn small.pa{display:block;color:#2f8a57;font-weight:600}html.dark .fn small.pa{color:#7fd6a5}
 .frow .kp{font-size:13.5px;font-weight:600;color:var(--nachtblau);white-space:nowrap}
 .flist .heart{top:50%;transform:translateY(-50%)}
 
@@ -1575,6 +1576,7 @@ const ALIAS={"parfums-de-marly-valaya-for-women-eau-de-parfum":"parfums-de-marly
 (function(){const m=id=>ALIAS[id]||id;
   if(saved.p){const n={}; Object.keys(saved.p).forEach(k=>{n[m(k)]=n[m(k)]||saved.p[k];}); saved.p=n;}
   if(saved.wish) saved.wish=[...new Set(saved.wish.map(m))];
+  try{const l=JSON.parse(localStorage.getItem("sillageMerk")||"null"); if(Array.isArray(l)){const g=new Set(); localStorage.setItem("sillageMerk",JSON.stringify(l.filter(x=>x&&x.id).map(x=>({...x,id:m(x.id)})).filter(x=>!g.has(x.id)&&g.add(x.id))));}}catch(e){}
   if(saved.log) saved.log.forEach(x=>{x.id=m(x.id);});
   if(saved.removed) saved.removed=saved.removed.map(m);
   ["sillageZuletzt"].forEach(k=>{try{const l=JSON.parse(localStorage.getItem(k)||"[]");localStorage.setItem(k,JSON.stringify(l.map(m)));}catch(e){}});
@@ -1582,7 +1584,7 @@ const ALIAS={"parfums-de-marly-valaya-for-women-eau-de-parfum":"parfums-de-marly
   try{const hh=JSON.parse(localStorage.getItem("sillageHeute")||"null");if(hh&&hh.id){hh.id=m(hh.id);localStorage.setItem("sillageHeute",JSON.stringify(hh));}}catch(e){}
 })();
 const S={sort:"std",fSea:-1,fFam:"",view:"start",hour:new Date().getHours(),month:new Date().getMonth(),wx:{t:6,code:2,live:false},
-  form:{occ:null,dur:null,mood:null,place:null,wx:"auto"},gen:SET.gen==="auto"?null:SET.gen,budget:150,wish:saved.wish||[],mode:"regal",log:saved.log||[]};
+  form:{occ:null,dur:null,mood:null,place:null,wx:"auto"},gen:SET.gen==="auto"?null:SET.gen,budget:150,wish:(window.SillageMerk&&SillageMerk.ids())||saved.wish||[],mode:"regal",log:saved.log||[]};
 const HAS_DB=typeof DB!=="undefined";
 if(HAS_DB) for(const d of DB){ d.img=null; }
 const DBI=HAS_DB?new Map(DB.map(d=>[d.id,d])):new Map();
@@ -1704,7 +1706,7 @@ function dkey(p){return (p.brand+" "+p.name+" "+(p.conc||"")).normalize("NFKD").
   if(n) setTimeout(()=>save(),0);})();
 if(SET.name===undefined){SET.name=NEU?"":"Tim"; localStorage.setItem("sillageSet",JSON.stringify(SET));}
 function removeOwned(id){const i=P.findIndex(p=>p.id===id); if(i<0) return; if(DBI.has(id)) P.splice(i,1); else {P[i].owned=false; removed.add(id);} S.log=S.log.filter(x=>x.id!==id); save(); fotoLoeschen(id);}
-const save=()=>{localStorage.setItem("sillage4",JSON.stringify({wish:S.wish,removed:[...removed],log:S.log,p:Object.fromEntries(P.filter(p=>p.owned).map(p=>[p.id,{left:p.left,ml:p.ml,rating:p.rating,compl:p.compl}]))})); queueSync(); widgetSync();};
+const save=()=>{localStorage.setItem("sillage4",JSON.stringify({wish:S.wish,removed:[...removed],log:S.log,p:Object.fromEntries(P.filter(p=>p.owned).map(p=>[p.id,{left:p.left,ml:p.ml,rating:p.rating,compl:p.compl}]))})); merkSync(); queueSync(); widgetSync();}; const merkSync=()=>{try{if(window.SillageMerk) SillageMerk.setze(S.wish.map(id=>{const p=byId(id); return p?{id,n:p.name,b:p.brand}:{id};}));}catch(_){}};
 const $=s=>document.querySelector(s), owned=()=>P.filter(p=>p.owned), byId=id=>P.find(p=>p.id===id)||DBI.get(id);
 const seasonIdx=m=>[3,3,0,0,0,1,1,1,2,2,2,3][m], lonH=l=>[0,2.5,4,6,8,11][l];
 const daysSince=id=>{const e=S.log.find(x=>x.id===id); return e?Math.floor((Date.now()-e.ts)/864e5):99;};
@@ -2015,6 +2017,13 @@ function openWish(keep){
     <p class="sub" style="margin-top:4px">${wl.length?`${wl.length} ${wl.length===1?"Duft":"Düfte"}${tot?` · zusammen ca. ${Math.round(tot)} €`:""}`:"Noch nichts gemerkt. Tippe in den Kauftipps auf ein Herz."}</p>
     ${wl.length?`<ul class="flist">${wl.map(p=>`<li><button class="frow" data-open="${p.id}"><span class="fth">${flacon(p,56)}</span><span class="fn"><b>${p.name}</b><small>${p.brand}</small></span><span class="kp">${p.price!=null?euroC(p.price):""}</span></button><button class="heart" data-wish="${p.id}" aria-pressed="true" aria-label="Von der Wunschliste nehmen">${HEART}</button></li>`).join("")}</ul>`:""}</div>`;
   $("#closeSheet").onclick=closeSheet; sh.scrollTop=y; $("#phone").classList.add("open");
+  if(window.SillageMerk&&wl.length) SillageMerk.billigere().then(l=>{   // Preisalarm: billiger als beim Merken
+    if(!sh.querySelector(".wishsheet")) return;
+    l.forEach(st=>{const li=sh.querySelector(`.frow[data-open="${CSS.escape(st.x.id)}"]`); if(!li||li.querySelector(".pa")) return;
+      const k=li.querySelector(".kp"); if(k) k.textContent=SillagePreise.euro(st.neu.cent);
+      li.querySelector(".fn").insertAdjacentHTML("beforeend",`<small class="pa">${SillagePreise.euro(st.billiger)} ${EN?"cheaper":"billiger"} (${EN?"was":"vorher"} ${SillagePreise.euro(st.x.c)})</small>`);});
+    if(l.length) SillageMerk.gemeldet(l);
+  });
 }
 const REDUCED=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Vibration: in der iPhone-App über die native Taptic Engine (leicht/mittel/auswahl/erfolg/warnung), sonst Android-Vibration
@@ -2280,12 +2289,13 @@ const LEGAL={
  datenschutz:`<h2>Datenschutz</h2>
   <h3>Kurz gesagt</h3><p>Sillage speichert deine Sammlung nur auf deinem Gerät, im Browser. Es gibt kein Werbe-Tracking. Besuche zählen wir ohne Cookies und ohne deine IP-Adresse dauerhaft zu speichern (siehe Besucherstatistik). Sonst gehen Daten nur an Dienste, die eine Funktion braucht (Wetter, Duft vorschlagen, Preis für den Kaufen-Knopf), siehe unten.</p>
   <h3>Duft vorschlagen</h3><p>Wenn du einen fehlenden Duft vorschlägst, senden wir nur, was du ins Formular einträgst (Name, Marke, freiwillig Art und Notiz), über den Mitteilungsdienst ntfy.sh an uns, damit wir ihn in die Datenbank aufnehmen können. Dabei wird technisch deine IP-Adresse übertragen; wir speichern sie nicht. Das ist freiwillig.</p>
-  <h3>Was auf dem Gerät gespeichert wird</h3><ul><li>Deine Düfte, Füllstände, Bewertungen und Komplimente</li><li>Was du wann getragen hast</li><li>Wunschliste und Einstellungen</li><li>Eigene Flakon-Fotos, falls du welche hinzufügst</li></ul>
+  <h3>Was auf dem Gerät gespeichert wird</h3><ul><li>Deine Düfte, Füllstände, Bewertungen und Komplimente</li><li>Was du wann getragen hast</li><li>Wunschliste und Einstellungen</li><li>Merkliste der Webseite mit dem Preis beim Merken (für den Preisalarm)</li><li>Eigene Flakon-Fotos, falls du welche hinzufügst</li></ul>
   <h3>Kamera und Fotos</h3><p>Die Kamera oder deine Fotos nutzt die App nur, wenn du selbst ein Foto von deinem Flakon hinzufügst. Das Freistellen passiert direkt auf deinem Gerät. Das Foto bleibt auf deinem Gerät und wird nicht übertragen.</p>
   <h3>Wetter und Standort</h3><p>Für passende Vorschläge fragt die App das aktuelle Wetter bei Open-Meteo (open-meteo.com) ab. Dabei wird dein ungefährer Standort (auf etwa 1 km gerundet) oder die eingestellte Stadt übertragen – sonst nichts. GPS nutzt die App nur, wenn du es erlaubst; du kannst es in den Einstellungen ausschalten.</p>
   <h3>Mitteilungen</h3><p>Erinnerungen (Tagesvorschlag, Getragen eintragen, Flakon fast leer) plant die iPhone-App nur auf deinem Gerät. Dafür werden keine Daten an uns oder Dritte geschickt. Ausschalten kannst du sie in den Einstellungen der App oder des iPhones.</p>
   <h3>Shop-Links und Partnerlinks</h3><p>Der Knopf „Kaufen bei …“ öffnet die Seite des Shops im Browser. Ab da gilt dessen Datenschutz. Er ist mit „Anzeige“ gekennzeichnet, denn er ist ein Partnerlink (Affiliate-Link) über das Partnernetzwerk Awin: Beim Antippen setzt das Netzwerk bzw. der Shop ein Cookie oder eine Kennung, damit ein Kauf Sillage zugeordnet werden kann. Sillage selbst bekommt dabei keine Daten über dich oder deinen Einkauf, nur die Höhe der Provision. Wenn du keine Partnerlinks nutzen willst, ruf den Shop einfach direkt auf.</p>
   <h3>Kaufen-Knopf</h3><p>Preis und Shop für den Kaufen-Knopf lädt Sillage von unserer Webseite bei GitHub Pages (GitHub Inc., USA). Dabei verarbeitet GitHub technisch nötige Daten wie deine IP-Adresse. An die Shops wird dabei nichts übertragen, erst wenn du einen Shop antippst.</p>
+  <h3>Merkliste und Preisalarm</h3><p>Merkst du dir einen Duft (in der App: Wunschliste), speichert Sillage ihn mit dem damaligen Preis nur auf deinem Gerät bzw. in deinem Browser, ohne Konto. Ob er billiger geworden ist, vergleicht dein Gerät selbst mit den täglichen Preisen von GitHub Pages (siehe Kaufen-Knopf). An uns oder Dritte wird dabei nichts übertragen. Löschen kannst du die Liste über das Herz, „Wunschliste leeren“ oder die Browserdaten.</p>
   <h3>Hilfe- und Rechtsseiten im Web</h3><p>Diese Web-App sowie die Hilfe- und Rechtsseiten liegen bei GitHub Pages (GitHub Inc., USA). Beim Aufruf verarbeitet GitHub technisch nötige Daten wie deine IP-Adresse. Deine Sammlung wird dabei nicht übertragen.</p>
   <h3>Besucherstatistik (nur Webseite)</h3><p>Auf der Webseite schroderti.github.io zählen wir Besuche, um zu sehen, was gut ankommt. In der iPhone-App wird nichts gezählt. Wir nutzen dafür GoatCounter (Martin Tournoij, Irland; Server in Deutschland und Finnland). Gezählt werden die aufgerufene Seite, die Webseite oder das Link-Kürzel, über das du kommst, Browser, Betriebssystem, Land und angeklickte Shop-Links.</p><p>Dafür setzen wir keine Cookies. Beim Zählen wird technisch deine IP-Adresse übertragen. GoatCounter speichert sie nicht dauerhaft, sondern behält sie höchstens 8 Stunden im Arbeitsspeicher, um doppelte Besuche zu erkennen. Wir sehen nur Summen, keine einzelnen Personen. Rechtsgrundlage ist unser berechtigtes Interesse an einer einfachen Statistik (Art. 6 Abs. 1 lit. f DSGVO).</p><p>Du kannst jederzeit widersprechen: Öffne den Link unten, dann merkt sich dein Browser, dass du nicht gezählt werden willst. Auch die Browser-Einstellungen „Do Not Track“ und „Global Privacy Control“ beachten wir.</p><p><a href="https://schroderti.github.io/?nicht-zaehlen" target="_blank" rel="noopener">Nicht mitzählen</a></p>
   <h3>Deine Rechte</h3><p>Du kannst alle Daten jederzeit selbst löschen (Einstellungen › Schrank zurücksetzen) oder als Datei sichern. Fragen und Auskunft: <a href="mailto:stim90111@gmail.com">stim90111@gmail.com</a></p>
@@ -2530,7 +2540,7 @@ function ladeCode(){ const c=($("#codeIn").value||"").toUpperCase().replace(/[^A
     syncPend={...d,_code:c}; syncQ="load"; renderEinst();
   }).catch(()=>toast("Gerade kein Internet"));
 }
-function spielEin(d){ localStorage.setItem("sillage4",JSON.stringify(d.sammlung||{})); if(d.einstellungen) localStorage.setItem("sillageSet",JSON.stringify(d.einstellungen)); if(d.farben) localStorage.setItem("sillageTone",JSON.stringify(d.farben));
+function spielEin(d){ localStorage.setItem("sillage4",JSON.stringify(d.sammlung||{})); localStorage.removeItem("sillageMerk"); if(d.einstellungen) localStorage.setItem("sillageSet",JSON.stringify(d.einstellungen)); if(d.farben) localStorage.setItem("sillageTone",JSON.stringify(d.farben));
   SYNC.code=d._code; SYNC.last=Date.now(); saveSync(); location.reload(); }
 setTimeout(()=>{if(SYNC.code&&Date.now()-(SYNC.last||0)>36e5) doSync();},5000);
 // Online-Kopie vom Server löschen; klappt es offline nicht, merkt sich die App den Code und versucht es beim nächsten Start wieder
@@ -2565,7 +2575,7 @@ $("#v-einst").addEventListener("click",e=>{
     if(q==="syncoff"){const c=SYNC.code; SYNC.code=null; saveSync(); renderEinst(); syncLoeschen(c).then(ok=>toast(ok?"Online-Sicherung ist aus und gelöscht":"Online-Sicherung ist aus – sie wird gelöscht, sobald du online bist")); return;}
     if(q==="syncload"&&syncPend){spielEin(syncPend); return;}
     if(q==="wish"){S.wish=[]; save(); renderKauf(); toast("Wunschliste ist leer");}
-    if(q==="reset"){localStorage.removeItem("sillage4"); localStorage.removeItem("sillageTone"); const c=SYNC.code; const fotosWeg=new Promise(ok=>{try{const r=indexedDB.deleteDatabase("sillageFotos"); r.onsuccess=r.onerror=r.onblocked=()=>ok();}catch(_){ok();}}); if(c){SYNC.code=null; saveSync(); Promise.all([syncLoeschen(c).catch(()=>{}),fotosWeg]).finally(()=>location.reload());} else fotosWeg.then(()=>location.reload()); return;}
+    if(q==="reset"){localStorage.removeItem("sillage4"); localStorage.removeItem("sillageMerk"); localStorage.removeItem("sillageTone"); const c=SYNC.code; const fotosWeg=new Promise(ok=>{try{const r=indexedDB.deleteDatabase("sillageFotos"); r.onsuccess=r.onerror=r.onblocked=()=>ok();}catch(_){ok();}}); if(c){SYNC.code=null; saveSync(); Promise.all([syncLoeschen(c).catch(()=>{}),fotosWeg]).finally(()=>location.reload());} else fotosWeg.then(()=>location.reload()); return;}
     renderEinst(); return;}
   switch(t.id){
     case "syncOn": SYNC.code=neuCode(); SYNC.last=0; saveSync(); doSync(true); renderEinst(); break;
@@ -2589,7 +2599,7 @@ $("#v-einst").addEventListener("click",e=>{
 $("#v-einst").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="cityIn") $("#cityOk").click(); if(e.key==="Enter"&&e.target.id==="codeIn") ladeCode();});
 $("#v-einst").addEventListener("change",e=>{const el=e.target;
   if(el.id==="impFile"){const f=el.files[0]; if(!f) return; f.text().then(t=>{try{const d=JSON.parse(t); if(d.app!=="Sillage"||!d.sammlung) throw 0;
-      localStorage.setItem("sillage4",JSON.stringify(d.sammlung)); if(d.einstellungen) localStorage.setItem("sillageSet",JSON.stringify(d.einstellungen)); if(d.farben) localStorage.setItem("sillageTone",JSON.stringify(d.farben)); location.reload();
+      localStorage.setItem("sillage4",JSON.stringify(d.sammlung)); localStorage.removeItem("sillageMerk"); if(d.einstellungen) localStorage.setItem("sillageSet",JSON.stringify(d.einstellungen)); if(d.farben) localStorage.setItem("sillageTone",JSON.stringify(d.farben)); location.reload();
     }catch(_){toast("Das ist keine Sillage-Sicherung");}}); el.value=""; return;}
   const k=el.dataset.set; if(!k) return; SET[k]=el.value; saveSet();
   if(k==="text") document.body.dataset.text=SET.text;
@@ -2617,6 +2627,9 @@ const LINK_DUFT=(()=>{try{const id=new URLSearchParams(location.search).get("duf
 if(LINK_DUFT){ setTimeout(()=>openDetail(LINK_DUFT),900); try{history.replaceState(null,"",location.pathname);}catch(_){} }
 else if(new URLSearchParams(location.search).has("quiz")){ const ort=new URLSearchParams(location.search).get("quiz"); setTimeout(()=>quizStart(ort),900); try{history.replaceState(null,"",location.pathname);}catch(_){} }   // Link zum Duft-Quiz (quiz.js)
 else if(NEU&&!owned().length&&!localStorage.getItem("sillageIntro")) setTimeout(openIntro,1100);
+merkSync();   // Wunschliste und Merkliste der Webseite angleichen, fehlende Preise merken
+if(window.SillageMerk&&S.wish.length) setTimeout(()=>SillageMerk.neueMeldungen().then(l=>{ if(!l.length) return;
+  toast(EN?(l.length===1?`Price alert: ${l[0].x.n} is ${SillagePreise.euro(l[0].billiger)} cheaper`:`Price alert: ${l.length} scents on your wishlist are cheaper`):(l.length===1?`Preisalarm: ${l[0].x.n} ist ${SillagePreise.euro(l[0].billiger)} billiger`:`Preisalarm: ${l.length} Düfte auf deiner Wunschliste sind billiger`)); SillageMerk.gemeldet(l); }),3000);
 </script>
 <script src="quiz.js"></script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js");
