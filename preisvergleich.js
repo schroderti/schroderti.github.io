@@ -17,22 +17,41 @@ window.SillagePreise=(()=>{
     return lager[u]||(lager[u]=fetch(u,{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{ if(!j) delete lager[u]; return j; }));
   }
   const ml=m=>(en()?String(m):String(m).replace(".",","))+" ml";
-  function kasten(j,o){
-    const [shop,p,cent,menge,versand]=o, name=j.s[shop][0].replace(/ \(Proben\)$/,""), probe=shop==="scento";
-    const url=`https://www.awin1.com/pclick.php?p=${encodeURIComponent(p)}&a=${encodeURIComponent(j.a)}&m=${encodeURIComponent(j.s[shop][1])}`;
-    const preis=cent&&menge?`<p class="k1-preis"><b>${euro(cent)}</b><span>${ml(menge)} · ${versand==null?"zzgl. Versand":versand?`+ ${euro(versand)} Versand`:"Versand kostenlos"}</span><span>${euro(Math.round(cent/menge*100))} je 100 ml</span></p>`
-      :`<p class="k1-preis"><span>${probe?"Proben ab 2 ml, Preise im Shop":"Größen und Preis im Shop"}</span></p>`;
-    return preis+`<a class="k1-btn" href="${esc(url)}" target="_blank" rel="sponsored noopener">${probe?"Probe kaufen bei":"Kaufen bei"} ${esc(name)}</a>
-      <p class="k1-h"><span class="anz">Anzeige</span> <span>Partnerlink: Kaufst du darüber, bekommt Sillage eine Provision. Dein Preis bleibt gleich.${cent?` Preis inkl. MwSt., Stand ${new Date(j.stand).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"})}, es gilt der Preis im Shop.`:""}</span></p>`;
+  const link=(j,shop,p)=>`https://www.awin1.com/pclick.php?p=${encodeURIComponent(p)}&a=${encodeURIComponent(j.a)}&m=${encodeURIComponent(j.s[shop][1])}`;
+  const shopName=(j,shop)=>j.s[shop][0].replace(/ \(Proben\)$/,"");
+  // Aufbau wie eine Produktseite (Tims Wunsch 19.12.2026): Preis, ein Kaufen-Knopf, darunter die Probe. Kennzeichnung (Tims Wahl „B“):
+  // Sternchen am Knopf und unten auf der Seite eine kleine Zeile „*Partnerlink …“ (fussnote).
+  function kasten(j,o,pr){
+    let h="";
+    if(o){
+      const [shop,p,cent,menge,versand]=o;
+      h+=cent&&menge?`<div class="k1-preis"><b>${euro(cent)}</b><span>${ml(menge)}</span></div><p class="k1-info"><span>${versand==null?"zzgl. Versand":versand?`+ ${euro(versand)} Versand`:"Versand kostenlos"}</span><span>${euro(Math.round(cent/menge*100))} je 100 ml</span></p>`
+        :`<p class="k1-info"><span>Größen und Preis im Shop</span></p>`;
+      h+=`<a class="k1-btn" href="${esc(link(j,shop,p))}" target="_blank" rel="sponsored noopener">Kaufen bei ${esc(shopName(j,shop))}*</a>`;
+    }
+    if(pr&&j.s.scento) h+=`<div class="k1-probe"><p>Erst mal testen?</p><a class="k1-btn k1-btn2" href="${esc(link(j,"scento",pr[0]))}" target="_blank" rel="sponsored noopener">Probe ab ${ml(pr[1])} bei ${esc(shopName(j,"scento"))}*</a></div>`;
+    return h;
   }
-  async function eins(box){
-    const id=box.dataset.pv, j=await laden(id), o=j&&j.d[id];
-    if(!o||!j.s[o[0]]||!box.isConnected||!(Date.now()-Date.parse(j.stand)<ALT)) return;
-    box.innerHTML=kasten(j,o); box.hidden=false;
-    const um=box.closest("[data-k1]")||box.parentElement; um.querySelectorAll(".k1-alt").forEach(x=>x.hidden=true);
+  function fussnote(wurzel,j,mitPreis){
+    const ort=wurzel&&wurzel!==document?wurzel:(document.querySelector("main")||document.body);
+    let f=ort.querySelector(".k1-fn");
+    if(!f){ f=document.createElement("p"); f.className="k1-fn"; ort.appendChild(f); }
+    const st=new Date(j.stand).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
+    if(!f.dataset.preis||mitPreis) f.innerHTML=`<span>*Partnerlink: Wir erhalten ggf. eine Provision, der Preis bleibt gleich.</span>${mitPreis?` <span>Preise inkl. MwSt., Stand ${st}, es gilt der Preis im Shop.</span>`:""}`;
+    if(mitPreis) f.dataset.preis="1";
+  }
+  async function eins(box,wurzel){
+    const id=box.dataset.pv, j=await laden(id);
+    if(!j||!box.isConnected||!(Date.now()-Date.parse(j.stand)<ALT)) return;
+    let o=j.d[id]; if(o&&!j.s[o[0]]) o=null;
+    const pr=box.closest("[data-ohne-probe]")?null:(j.p&&j.p[id])||null;
+    if(!o&&!pr) return;
+    box.innerHTML=kasten(j,o,pr); box.hidden=false;
+    const um=box.closest("[data-k1]")||box.parentElement; if(o) um.querySelectorAll(".k1-alt").forEach(x=>x.hidden=true);
     for(let u=box.closest("[data-k1]");u;u=u.parentElement&&u.parentElement.closest("[data-k1]")) u.hidden=false;   // auch äußere Kästen zeigen
+    fussnote(wurzel,j,!!(o&&o[2]));
   }
-  function fuelle(wurzel){ (wurzel||document).querySelectorAll("[data-pv]").forEach(eins); }
+  function fuelle(wurzel){ (wurzel||document).querySelectorAll("[data-pv]").forEach(b=>eins(b,wurzel)); }
   // aktuelles Angebot eines Dufts für Merkliste/Preisalarm: {cent, ml, shop, stand} oder null
   async function angebot(id){
     const j=await laden(id), o=j&&j.d[id];

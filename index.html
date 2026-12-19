@@ -143,11 +143,25 @@ canvas.dreh3d{display:block;width:56px;height:84px}
 .kauf-h{font-size:12.5px;margin-top:10px}
 /* Kaufen-Knopf (preisvergleich.js): ein Shop pro Duft */
 [data-k1] [hidden]{display:none}
-.k1{margin-top:4px}.k1-preis{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;font-variant-numeric:tabular-nums}
-.k1-preis b{font-size:26px;font-weight:700;color:var(--text);flex-basis:100%}.k1-preis span{font-size:14px;color:var(--muted)}
+.k1{margin-top:4px}.k1-preis{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.k1-preis b{font-size:28px;font-weight:700;color:var(--text);line-height:1.15;font-variant-numeric:normal}.k1-preis span{font-size:15px;color:var(--muted)}
+.k1-info{display:flex;flex-wrap:wrap;gap:0 12px;font-size:13.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+/* Kaufen-Karte im Duft-Fenster (Tims Wunsch 19.12.2026: übersichtlich wie eine Produktseite) */
+.kaufkarte{margin-top:22px;padding:16px;border-radius:20px;background:var(--nebel)}
+.kaufkarte .k1[hidden]+.k1-akt{margin-top:0}
+.k1-probe{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.k1-probe p{font-size:13.5px;color:var(--muted)}
+.k1-btn.k1-btn2{background:transparent;color:var(--text);border:1.5px solid var(--line2);min-height:46px;margin-top:8px;font-size:15px}
+html.dark .k1-btn.k1-btn2{background:transparent;color:var(--text)}
+.k1-akt{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.k1-akt .btn{flex:1 1 130px;width:auto;margin:0;min-height:46px;gap:8px;padding:0 10px}
+.k1-akt svg{width:19px;height:17px;fill:none;stroke:currentColor;stroke-width:2}.k1-akt [aria-pressed=true] svg{fill:#8b1a2b;stroke:#8b1a2b}
+.k1-fn{font-size:11.5px;color:var(--muted);margin:24px 4px 6px;line-height:1.45}
 .k1-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:14px;border-radius:14px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:16px;text-decoration:none;text-align:center;padding:0 14px}
 .k1-btn:active{transform:scale(.98)}
-html.dark .k1-btn{color:#0b1424}
+.sheet .k1-btn{color:var(--on-main,var(--on-accent))}
+html.dark .k1-btn,html.dark .sheet .k1-btn{background:#e9eef8;color:#0b1424}
+#sheet .k1-btn.k1-btn2{background:transparent;color:var(--text)}
+html.dark #sheet .btn.line{color:var(--text)}
+html.dark .kpfeil{background:#e9eef8;color:#0b1424}
 .k1-h{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.45}.k1-h .anz{font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line2);border-radius:5px;padding:1px 4px;margin-right:4px}
 .btn.done{background:transparent;color:var(--accent);border:1px solid var(--accent)}
 .btn[disabled]{opacity:.35}
@@ -758,7 +772,15 @@ button,.btn,a,select{touch-action:manipulation;-webkit-tap-highlight-color:trans
 .gap{overflow:hidden}
 .krow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:0;margin:0;padding:2px 0 8px;scrollbar-width:none}
 .krow::-webkit-scrollbar{display:none}
-.kcard{position:relative;flex:0 0 152px;scroll-snap-align:start;border-radius:16px;background:#fff}
+.kcard{position:relative;flex:0 0 max(128px,calc((100% - 24px) / 2.35));scroll-snap-align:start;border-radius:16px;background:#fff}
+/* Tims Wunsch 19.12.2026: man soll sehen, dass es seitlich weitergeht – angeschnittene Karte, Ausblendrand, Pfeile, Punkte */
+.kwrap{position:relative}
+.kwrap:not(.ende) .krow{-webkit-mask-image:linear-gradient(90deg,#000 78%,transparent 99%);mask-image:linear-gradient(90deg,#000 78%,transparent 99%)}
+.kpfeil{position:absolute;top:62px;width:40px;height:40px;margin-top:-20px;border-radius:50%;background:#fff;color:var(--nachtblau);font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;padding-bottom:3px;box-shadow:0 4px 14px -4px rgba(11,29,58,.45);z-index:2}
+.kpfeil.r{right:-2px}.kpfeil.l{left:-2px}.kpfeil[hidden]{display:none}
+.kpfeil::after{content:"";position:absolute;inset:-4px}
+.kpunkte{display:flex;justify-content:center;gap:6px;margin-top:4px}.kpunkte i{width:6px;height:6px;border-radius:3px;background:var(--line2);transition:width .2s,background .2s}.kpunkte i.an{width:16px;background:var(--gold)}
+@media (prefers-reduced-motion:reduce){.kpunkte i{transition:none}}
 .kopen{display:block;width:100%;padding:14px 12px 14px;text-align:left}
 .kopen .pic{height:120px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:10px}
 .kopen .pic .bottle{margin:0}
@@ -1994,8 +2016,24 @@ function renderKauf(onlyWish){
         <div class="fcard" style="--c:${top.c[0]}"><button class="fopen" data-open="${top.id}"><div class="fpic">${flacon(top,150)}</div><div class="ftxt"><small>Unser Tipp</small><b>${top.name}</b><span>${top.brand}</span>${top.price!=null?`<span class="kp">${euroC(top.price)}</span>`:""}${same.length?`<em>Hat ${same.join(", ")} – wie Düfte, die du magst.</em>`:""}</div></button>${heart(top)}</div>
         ${rest.length?`<ul class="flist">${rest.map(p=>`<li><button class="frow" data-open="${p.id}"><span class="fth">${flacon(p,56)}</span><span class="fn"><b>${p.name}</b><small>${p.brand}</small></span><span class="kp">${p.price!=null?euroC(p.price):""}</span></button>${heart(p)}</li>`).join("")}</ul>`:""}</div>`;}
     return `<div class="gap"><h3>${gp.t}</h3><p>${gp.n===0?"Dafür hast du noch nichts Passendes.":gp.n===1?"Nur ein Duft, wenig Abwechslung.":`Du hast schon ${gp.n} passende Düfte. Für mehr Abwechslung:`}</p>
-      ${best.length?`<div class="krow">${best.map(({p})=>card(p)).join("")}</div>`:`<p>Nichts in deinem Budget.</p>`}</div>`;
+      ${best.length?`<div class="kwrap"><div class="krow">${best.map(({p})=>card(p)).join("")}</div><button class="kpfeil l" aria-label="Zurück blättern" hidden>‹</button><button class="kpfeil r" aria-label="Weiter blättern" hidden>›</button></div><div class="kpunkte" aria-hidden="true">${best.map(()=>"<i></i>").join("")}</div>`:`<p>Nichts in deinem Budget.</p>`}</div>`;
   }).join("");
+  kZeiger();
+}
+// Wisch-Reihen: Pfeile und Punkte zeigen, dass es seitlich weitergeht
+function kZeiger(){
+  document.querySelectorAll("#gaps .kwrap").forEach(w=>{
+    const row=w.querySelector(".krow"), l=w.querySelector(".kpfeil.l"), rb=w.querySelector(".kpfeil.r"), dots=[...w.nextElementSibling.children], cards=row.children;
+    const schritt=()=>cards.length>1?cards[1].offsetLeft-cards[0].offsetLeft:row.clientWidth;
+    const upd=()=>{if(!row.clientWidth) return; const max=row.scrollWidth-row.clientWidth, x=row.scrollLeft, ende=x>=max-4;
+      w.classList.toggle("ende",ende||max<=4); l.hidden=x<=4; rb.hidden=ende||max<=4;
+      const sichtbar=Math.max(1,Math.floor((row.clientWidth+8)/schritt())), i=ende?cards.length-sichtbar:Math.round(x/schritt());
+      dots.forEach((d,k)=>d.classList.toggle("an",k>=i&&k<i+sichtbar)); w.nextElementSibling.hidden=max<=4;};
+    row.addEventListener("scroll",upd,{passive:true});
+    l.onclick=()=>row.scrollBy({left:-schritt(),behavior:REDUCED()?"auto":"smooth"});
+    rb.onclick=()=>row.scrollBy({left:schritt(),behavior:REDUCED()?"auto":"smooth"});
+    upd(); if(window.ResizeObserver) new ResizeObserver(upd).observe(row);
+  });
 }
 $("#genChips").addEventListener("click",e=>{const b=e.target.closest("[data-gen]"); if(b){S.gen=SET.gen=b.dataset.gen;saveSet();renderKauf();renderEinst();}});
 $("#budget").addEventListener("input",e=>{S.budget=+e.target.value;renderKauf();});
@@ -2153,8 +2191,8 @@ function openDetail(p){
    <div class="enter"><div class="stage">${DREI[p.id]&&!FOTO[p.id]?`<div class="drehzone" role="group" aria-label="3D-Ansicht: zum Drehen ziehen">${flacon(p,250)}<span class="dreh-hint" aria-hidden="true">Zum Drehen ziehen</span><button class="dreh-reset" hidden>Zurücksetzen</button></div>`:flacon(p,250)}</div>
    <div class="prod"><p class="brand">${p.brand}</p><h2>${p.name}</h2><p class="conc">${p.conc} · ${{H:"Herren",D:"Damen",U:"Unisex"}[p.g]}</p></div>
    <div class="fams">${p.fam.map(f=>`<span>${f}</span>`).join("")}</div></div>
-   ${p.owned?"":`<div class="blk k1" data-k1 ${p.price!=null?"":"hidden"}><div data-pv="${p.id}" hidden></div>${p.price!=null?`<p class="k1-alt k1-preis"><b>${euroC(p.price)}</b><span>${p.ml?p.ml+" ml · ":""}Preis ungefähr, kann sich ändern.</span></p>`:""}</div>
-   <button class="btn" id="wishBtn">${S.wish.includes(p.id)?"Von der Wunschliste nehmen":"Auf die Wunschliste"}</button>${DBI.has(p.id)?`<button class="btn line" id="ownBtn">Hab ich schon – in meinen Schrank</button>`:""}`}
+   ${p.owned?"":`<div class="kaufkarte"><div class="k1" data-k1 ${p.price!=null?"":"hidden"}><div data-pv="${p.id}" hidden></div>${p.price!=null?`<div class="k1-alt"><div class="k1-preis"><b>${euroC(p.price)}</b>${p.ml?`<span>${p.ml} ml</span>`:""}</div><p class="k1-info"><span>Preis ungefähr, kann sich ändern.</span></p></div>`:""}</div>
+   <div class="k1-akt"><button class="btn line" id="detailWish" aria-pressed="${S.wish.includes(p.id)}" aria-label="${S.wish.includes(p.id)?"Von der Wunschliste nehmen":"Auf die Wunschliste"}">${HEART}<span>${S.wish.includes(p.id)?"Gemerkt":"Merken"}</span></button>${DBI.has(p.id)?`<button class="btn line" id="detailOwn">Hab ich schon</button>`:""}</div></div>`}
    <div class="blk"><h3>Duftnoten</h3>${(p.top.length+p.heart.length+p.base.length)?tier("Kopf",p.top)+tier("Herz",p.heart)+tier("Basis",p.base):`<p class="hint" style="margin-top:6px">Für diesen Duft haben wir die Noten noch nicht. Familie und Eigenschaften sind aus dem Namen geschätzt.</p>`}</div>
    <div class="blk"><h3>Eigenschaften</h3>
     ${[["Haltbarkeit",p.lon,`ca. ${lonH(p.lon)} Std.`],["Projektion",p.proj,["","sehr nah","nah","mittel","stark","sehr stark"][p.proj]],["Schwere",p.weight,["","sehr leicht","leicht","mittel","schwer","sehr schwer"][p.weight]]].map(([n,v,t])=>`<div class="meter">${n}<div class="bar"><i style="width:${v*20}%"></i></div><em>${t}</em></div>`).join("")}
@@ -2169,7 +2207,7 @@ function openDetail(p){
        <details class="allrank fototipps"><summary>So gelingt das Foto</summary><ul><li>Heller, einfarbiger Hintergrund, am besten eine weiße Wand oder ein Blatt Papier</li><li>Viel Licht, am besten Tageslicht am Fenster, ohne Blitz</li><li>Flasche gerade von vorne, ganz im Bild und mit etwas Rand</li><li>Nur die Flasche im Bild, keine Hand und keine anderen Dinge</li><li>Keine grellen Spiegelungen, also nicht direkt unter eine Lampe stellen</li></ul></details>
        <button class="btn line" id="fotoBtn">${FOTO[p.id]?"Foto ändern":"Eigenes Foto hinzufügen"}</button><input type="file" id="fotoIn" accept="image/*" hidden>
        ${FOTO[p.id]?`<button class="btn line" id="fotoWeg">Foto entfernen</button>`:""}</div>
-      ${pctLeft(p)<=30?`<div class="blk k1" data-k1 hidden><h3>Nachkaufen</h3><div data-pv="${p.id}" hidden></div></div>`:""}
+      ${pctLeft(p)<=30?`<div class="blk k1" data-k1 data-ohne-probe hidden><h3>Nachkaufen</h3><div data-pv="${p.id}" hidden></div></div>`:""}
       <button class="btn" data-log="${p.id}">Getragen eintragen</button>
       <div class="rm" id="rmBox"><button class="rmbtn" id="rmBtn">Aus dem Schrank entfernen</button></div>`
      :""}`;
@@ -2179,8 +2217,8 @@ function openDetail(p){
   const cb=$("#complBtn"); if(cb) cb.onclick=()=>{p.compl=(p.compl||0)+1;save();haptic();$("#complV").textContent=p.compl;toast("Kompliment gezählt");renderStart(false);};
   const me=$("#mlEdit"); if(me) me.onchange=()=>{const v=parseFloat(String(me.value).replace(",",".")); if(!(v>=1&&v<=1000)){me.value=p.ml;toast("Bitte 1 bis 1000 ml");return;} const k=p.left/p.ml; p.ml=Math.round(v*10)/10; p.left=+(k*p.ml).toFixed(2); save(); renderSchrank(); toast(`Flaschengröße: ${p.ml} ml`);};
   const fa=$("#fillAdj"); if(fa) fa.oninput=()=>{p.left=+(fa.value/100*p.ml).toFixed(2);save();$("#fillAdjV").textContent=$("#fillV").textContent=fa.value+" %";$("#fillBar").style.width=fa.value+"%";renderSchrank();};
-  const wb=$("#wishBtn"); if(wb) wb.onclick=()=>{toggleWish(p.id); openDetail(p);};
-  const ob=$("#ownBtn"); if(ob) ob.onclick=()=>{pickAdd(p.id,"");};
+  const wb=sh.querySelector("#detailWish"); if(wb) wb.onclick=()=>{toggleWish(p.id); openDetail(p);};
+  const ob=sh.querySelector("#detailOwn"); if(ob) ob.onclick=()=>{pickAdd(p.id,"");};
   const fb=$("#fotoBtn"); if(fb) fb.onclick=()=>$("#fotoIn").click();
   const fi=$("#fotoIn"); if(fi) fi.onchange=()=>{const f=fi.files&&fi.files[0]; fi.value=""; fotoUebernehmen(p,f);};
   const fw=$("#fotoWeg"); if(fw) fw.onclick=()=>fotoEntfernen(p);
@@ -2293,7 +2331,7 @@ const LEGAL={
   <h3>Kamera und Fotos</h3><p>Die Kamera oder deine Fotos nutzt die App nur, wenn du selbst ein Foto von deinem Flakon hinzufügst. Das Freistellen passiert direkt auf deinem Gerät. Das Foto bleibt auf deinem Gerät und wird nicht übertragen.</p>
   <h3>Wetter und Standort</h3><p>Für passende Vorschläge fragt die App das aktuelle Wetter bei Open-Meteo (open-meteo.com) ab. Dabei wird dein ungefährer Standort (auf etwa 1 km gerundet) oder die eingestellte Stadt übertragen – sonst nichts. GPS nutzt die App nur, wenn du es erlaubst; du kannst es in den Einstellungen ausschalten.</p>
   <h3>Mitteilungen</h3><p>Erinnerungen (Tagesvorschlag, Getragen eintragen, Flakon fast leer) plant die iPhone-App nur auf deinem Gerät. Dafür werden keine Daten an uns oder Dritte geschickt. Ausschalten kannst du sie in den Einstellungen der App oder des iPhones.</p>
-  <h3>Shop-Links und Partnerlinks</h3><p>Der Knopf „Kaufen bei …“ öffnet die Seite des Shops im Browser. Ab da gilt dessen Datenschutz. Er ist mit „Anzeige“ gekennzeichnet, denn er ist ein Partnerlink (Affiliate-Link) über das Partnernetzwerk Awin: Beim Antippen setzt das Netzwerk bzw. der Shop ein Cookie oder eine Kennung, damit ein Kauf Sillage zugeordnet werden kann. Sillage selbst bekommt dabei keine Daten über dich oder deinen Einkauf, nur die Höhe der Provision. Wenn du keine Partnerlinks nutzen willst, ruf den Shop einfach direkt auf.</p>
+  <h3>Shop-Links und Partnerlinks</h3><p>Der Knopf „Kaufen bei …“ und der Proben-Knopf öffnen die Seite des Shops im Browser. Ab da gilt dessen Datenschutz. Sie sind mit einem Sternchen (*) gekennzeichnet, denn es sind Partnerlinks (Affiliate-Links) über das Partnernetzwerk Awin: Beim Antippen setzt das Netzwerk bzw. der Shop ein Cookie oder eine Kennung, damit ein Kauf Sillage zugeordnet werden kann. Sillage selbst bekommt dabei keine Daten über dich oder deinen Einkauf, nur die Höhe der Provision. Wenn du keine Partnerlinks nutzen willst, ruf den Shop einfach direkt auf.</p>
   <h3>Kaufen-Knopf</h3><p>Preis und Shop für den Kaufen-Knopf lädt Sillage von unserer Webseite bei GitHub Pages (GitHub Inc., USA). Dabei verarbeitet GitHub technisch nötige Daten wie deine IP-Adresse. An die Shops wird dabei nichts übertragen, erst wenn du einen Shop antippst.</p>
   <h3>Merkliste und Preisalarm</h3><p>Merkst du dir einen Duft (in der App: Wunschliste), speichert Sillage ihn mit dem damaligen Preis nur auf deinem Gerät bzw. in deinem Browser, ohne Konto. Ob er billiger geworden ist, vergleicht dein Gerät selbst mit den täglichen Preisen von GitHub Pages (siehe Kaufen-Knopf). An uns oder Dritte wird dabei nichts übertragen. Löschen kannst du die Liste über das Herz, „Wunschliste leeren“ oder die Browserdaten.</p>
   <h3>Hilfe- und Rechtsseiten im Web</h3><p>Diese Web-App sowie die Hilfe- und Rechtsseiten liegen bei GitHub Pages (GitHub Inc., USA). Beim Aufruf verarbeitet GitHub technisch nötige Daten wie deine IP-Adresse. Deine Sammlung wird dabei nicht übertragen.</p>
@@ -2309,7 +2347,7 @@ const LEGAL={
   <h3>Angaben gemäß § 5 DDG</h3><p>Tim Schröder<br>Herzog-Heinrich-Ring 11<br>84307 Eggenfelden<br>Deutschland</p>
   <h3>Kontakt</h3><p>E-Mail: <a href="mailto:stim90111@gmail.com">stim90111@gmail.com</a></p>
   <h3>Verantwortlich für den Inhalt</h3><p>Tim Schröder, Anschrift wie oben.</p>
-  <h3>Werbung und Partnerlinks</h3><p>Sillage kann Partnerlinks (Affiliate-Links) zu Online-Shops enthalten. Solche Links sind in der App direkt mit „Anzeige“ gekennzeichnet; Links ohne diesen Hinweis sind normale Shop-Links ohne Provision. Kaufst du über einen solchen Link, bekommt Sillage eine Provision vom Shop. Der Preis ändert sich für dich nicht. Die Vorschläge in Sillage hängen nicht davon ab, ob es für einen Duft einen Partnerlink gibt.</p>
+  <h3>Werbung und Partnerlinks</h3><p>Sillage kann Partnerlinks (Affiliate-Links) zu Online-Shops enthalten. Solche Links sind in der App direkt am Knopf mit einem Sternchen (*) gekennzeichnet, darunter steht „*Partnerlink“; Links ohne Sternchen sind normale Shop-Links ohne Provision. Kaufst du über einen solchen Link, bekommt Sillage eine Provision vom Shop. Der Preis ändert sich für dich nicht. Die Vorschläge in Sillage hängen nicht davon ab, ob es für einen Duft einen Partnerlink gibt.</p>
   <h3>Verbraucherstreitbeilegung</h3><p>Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>`,
  lizenzen:`<h2>Lizenzen</h2>
   <h3>Wetterdaten</h3><p>Wetter und Ortssuche: <a href="https://open-meteo.com/">Open-Meteo.com</a>, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>

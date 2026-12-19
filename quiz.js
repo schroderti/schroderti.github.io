@@ -84,8 +84,8 @@ function quizErgebnis(){
    <div class="prod"><p class="brand">${p.brand}</p><h2>${woerter(p.name,true)}</h2><p class="conc">${p.conc}</p></div>
    <button type="button" class="btn" id="quizTeilen">Ergebnis teilen</button></div>
    <div class="blk"><h3>Darum passt er zu dir</h3>${reasonsHTML(quizGruende(p,a))}</div>
-   ${hab?`<p class="sub">Den hast du schon im Schrank. Gute Wahl!</p>`:`<div class="blk k1" data-k1><div data-pv="${p.id}" hidden></div><p class="k1-alt k1-preis"><b>${euroC(p.price)}</b><span>${p.ml?p.ml+" ml · ":""}Preis ungefähr, kann sich ändern.</span></p></div>`}
-   ${hab?`<div class="blk k1" data-k1 hidden><h3>Nachkaufen</h3><div data-pv="${p.id}" hidden></div></div>`:""}
+   ${hab?`<p class="sub">Den hast du schon im Schrank. Gute Wahl!</p>`:`<div class="blk k1" data-k1><div data-pv="${p.id}" hidden></div><div class="k1-alt"><div class="k1-preis"><b>${euroC(p.price)}</b>${p.ml?`<span>${p.ml} ml</span>`:""}</div><p class="k1-info"><span>Preis ungefähr, kann sich ändern.</span></p></div></div>`}
+   ${hab?`<div class="blk k1" data-k1 data-ohne-probe hidden><h3>Nachkaufen</h3><div data-pv="${p.id}" hidden></div></div>`:""}
    ${hab?"":`<button type="button" class="btn line" id="quizWunsch">${wunsch()}</button>`}
    <button type="button" class="btn line" data-open="${p.id}">Alle Details</button>
    ${rest.length?`<div class="blk"><h3>Auch nah dran</h3><ul class="flist">${rest.map(q=>`<li><button type="button" class="frow" data-open="${q.id}"><span class="fth">${flacon(q,56)}</span><span class="fn"><b>${q.name}</b><small>${q.brand}</small></span><span class="kp">${euroC(q.price)}</span></button></li>`).join("")}</ul></div>`:""}

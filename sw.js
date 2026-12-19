@@ -1,5 +1,5 @@
 /* Sillage – Offline-Speicher. Bei jeder neuen Version VERSION hochzählen. */
-const VERSION = "sillage-202612191649";
+const VERSION = "sillage-202612192139";
 const BILDER = "sillage-bilder-2";   // Name ändern = alle Fotos auf den Handys neu laden
 const SHELL = ["./", "index.html", "manifest.webmanifest", "db/duefte.js", "partner.js", "preisvergleich.js", "quiz.js", "i18n/en-woerter.js", "i18n/sprache.js", "fonts/fonts.css",
   "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
